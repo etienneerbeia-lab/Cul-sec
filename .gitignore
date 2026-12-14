@@ -48,3 +48,9 @@ desktop.ini
 .claude/settings.local.json
 .claude/*.lock
 dump.rdb
+
+# Impeccable : moteur téléchargé et fichiers de travail
+.claude/skills/impeccable/scripts/bin/
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/build/

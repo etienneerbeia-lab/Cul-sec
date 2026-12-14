@@ -12,6 +12,7 @@ import {
 import { haptic } from "@/lib/haptics";
 import { Chips, Stepper } from "../ui/Form";
 import { Card, Note, Section } from "../ui/Layout";
+import { IconDice, IconPint } from "../neon/Neon";
 
 export const MAX_CASINO_BOTS = 6;
 
@@ -35,9 +36,9 @@ export function UniverseSwitch({
   isHost: boolean;
   onChange: (u: Universe) => void;
 }) {
-  const opts: { id: Universe; icon: string; label: string; sub: string }[] = [
-    { id: "party", icon: "🍻", label: "Soirée", sub: "Mini-jeux à boire" },
-    { id: "casino", icon: "🎲", label: "Chill", sub: "Casino, sans gorgées" },
+  const opts: { id: Universe; Icon: typeof IconPint; label: string; sub: string }[] = [
+    { id: "party", Icon: IconPint, label: "Soirée", sub: "Mini-jeux à boire" },
+    { id: "casino", Icon: IconDice, label: "Chill", sub: "Casino, sans gorgées" },
   ];
   return (
     <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Univers">
@@ -59,7 +60,7 @@ export function UniverseSwitch({
               on ? (o.id === "casino" ? "border-cyan/70! bg-cyan/10!" : "border-neon/60! bg-neon/10!") : "opacity-55"
             } ${!isHost ? "cursor-default" : ""}`}
           >
-            <span className="text-2xl">{o.icon}</span>
+            <o.Icon className={`h-7 w-7 ${on ? (o.id === "casino" ? "text-cyan" : "text-neon") : "text-mute"}`} />
             <span className="font-display text-[1.05rem] font-bold leading-tight">{o.label}</span>
             <span className="truncate text-[0.75rem] text-mute">{o.sub}</span>
           </button>

@@ -14,8 +14,9 @@ import { haptic } from "@/lib/haptics";
 import { Button } from "../ui/Button";
 import { Chips, Stepper, TextField } from "../ui/Form";
 import { Waiting } from "../ui/Feedback";
-import { Card, Kicker, Note, Screen, Section } from "../ui/Layout";
-import { PlayerRow, playerColor } from "../ui/Players";
+import { Card, Note, Screen } from "../ui/Layout";
+import { cleanName, playerColor } from "../ui/Players";
+import { IconBot, IconCheck, IconPencil, IconShare, NeonSection, useBarScene } from "../neon/Neon";
 import { casinoBotBounds, CasinoSettings, UniverseSwitch } from "../casino/CasinoLobby";
 import { casinoGameById } from "@/lib/casino/catalog";
 import type { CasinoGameId, CasinoOptions, Universe } from "@/lib/casino/types";
@@ -82,6 +83,7 @@ export default function LobbyScreen({
   const [confirmingAdult, setConfirmingAdult] = useState(false);
   const [editing, setEditing] = useState(false);
   const [copied, setCopied] = useState(false);
+  useBarScene();
 
   const humans = players.filter((p) => !p.bot);
   const solo = humans.length === 1;
@@ -137,7 +139,7 @@ export default function LobbyScreen({
           isHost ? (
             <>
               {error && <Note tone="danger">{error}</Note>}
-              <Button disabled={!canLaunchCasino} haptics="success" onClick={() => onLaunchCasino(casinoBotCount)}>
+              <Button className="nx-tube" disabled={!canLaunchCasino} haptics="success" onClick={() => onLaunchCasino(casinoBotCount)}>
                 {casinoMeta.ready ? `${casinoMeta.icon} Lancer ${casinoMeta.label} · ${casinoTable} joueurs` : "Bientôt disponible"}
               </Button>
             </>
@@ -149,6 +151,7 @@ export default function LobbyScreen({
             {error && <Note tone="danger">{error}</Note>}
             {enoughGames && playable === 0 && <Note>Aucun jeu choisi n&apos;est jouable à {tableSize} : ajoute des bots.</Note>}
             <Button
+              className="nx-tube"
               disabled={!canLaunch}
               haptics="success"
               onClick={() => onLaunch(totalRounds, culSecRule, Array.from(enabledIds), botCount, adultMode)}
@@ -161,57 +164,85 @@ export default function LobbyScreen({
         )
       }
     >
-      <Card className="relative overflow-hidden text-center">
-        <div className="pointer-events-none absolute -top-16 left-1/2 h-40 w-64 -translate-x-1/2 rounded-full bg-neon/25 blur-3xl" />
-        <Kicker>Code de la partie</Kicker>
-        <div className="cs-neon-text an-lobby-code my-1 font-display text-[3.4rem] font-extrabold leading-none tracking-[0.18em]">
-          {roomCode}
-        </div>
-        <button type="button" onClick={share} className="mt-1 text-sm font-semibold text-ink-2 underline decoration-white/30 underline-offset-4">
-          {copied ? "Lien copié ✓" : "Partager le lien d'invitation"}
+      <div className="nx-plate mb-4 flex flex-col items-center gap-2">
+        <span className="nx-caption">Code du salon</span>
+        <div className="nx-code an-lobby-code">{roomCode}</div>
+        <button type="button" onClick={share} className="nx-pill">
+          {copied ? <IconCheck /> : <IconShare />}
+          {copied ? "Lien copié" : "Partager le lien"}
         </button>
-      </Card>
+      </div>
 
       <UniverseSwitch value={universe} isHost={isHost} onChange={(u) => onSetup({ universe: u })} />
 
-      <Section title={`À table · ${humans.length} joueur${humans.length > 1 ? "s" : ""}`}>
-        <div className="stagger an-lobby-list flex flex-col gap-2">
+      <NeonSection title="Au bar" count={`${humans.length} joueur${humans.length > 1 ? "s" : ""}`}>
+        <div className="stagger an-lobby-list nx-coasters">
           {/* Enveloppe clée par slug : seul un joueur qui arrive glisse et salue */}
-          {humans.map((p) => (
-            <div key={p.slug} className="an-lobby-row" style={{ "--an-c": playerColor(p.slug) } as CSSProperties}>
-              {p.slug === mySlug && editing ? (
-                <RenameRow
-                  name={p.name}
-                  onDone={(n) => {
-                    setEditing(false);
-                    if (n && n !== p.name) onRename(n);
-                  }}
-                />
-              ) : (
-                <PlayerRow
-                  name={p.name}
-                  slug={p.slug}
-                  me={p.slug === mySlug}
-                  detail={p.slug === mySlug ? "Touchez pour changer de prénom" : undefined}
-                  right={<span className="an-lobby-wave" aria-hidden="true">👋</span>}
-                  onClick={p.slug === mySlug ? () => setEditing(true) : undefined}
-                />
-              )}
-            </div>
-          ))}
+          {humans.map((p) => {
+            const me = p.slug === mySlug;
+            const style = { "--an-c": playerColor(p.slug), "--c": playerColor(p.slug) } as CSSProperties;
+            if (me && editing)
+              return (
+                <div key={p.slug} className="an-lobby-row nx-rename" style={style}>
+                  <RenameRow
+                    name={p.name}
+                    onDone={(n) => {
+                      setEditing(false);
+                      if (n && n !== p.name) onRename(n);
+                    }}
+                  />
+                </div>
+              );
+            const name = cleanName(p.name);
+            const inner = (
+              <>
+                <span className="nx-ring cs-avatar">
+                  {name.charAt(0).toUpperCase()}
+                  {me && (
+                    <span className="nx-badge">
+                      <IconPencil />
+                    </span>
+                  )}
+                </span>
+                <span className="nx-name">{me ? `${name} (toi)` : name}</span>
+                <span className="an-lobby-wave" aria-hidden="true">
+                  👋
+                </span>
+              </>
+            );
+            return (
+              <div key={p.slug} className="an-lobby-row" style={style}>
+                {me ? (
+                  <button
+                    type="button"
+                    className="nx-coaster w-full"
+                    data-me="true"
+                    aria-label={`${name}, c'est toi : touche pour changer de prénom`}
+                    onClick={() => setEditing(true)}
+                  >
+                    {inner}
+                  </button>
+                ) : (
+                  <div className="nx-coaster">{inner}</div>
+                )}
+              </div>
+            );
+          })}
           {(casino ? casinoBotCount : botCount) > 0 && (
-            <div className="cs-row" data-dim="true">
-              <span className="cs-avatar h-10 w-10 bg-violet/40 text-lg">🤖</span>
-              <span className="flex-1 font-semibold text-ink-2">
+            <div className="nx-coaster nx-dashed">
+              <span className="nx-ring">
+                <IconBot />
+              </span>
+              <span className="nx-name">
                 {(() => {
                   const n = casino ? casinoBotCount : botCount;
-                  return `+ ${n} bot${n > 1 ? "s" : ""} ajouté${n > 1 ? "s" : ""} au lancement`;
+                  return `+ ${n} bot${n > 1 ? "s" : ""}`;
                 })()}
               </span>
             </div>
           )}
         </div>
-      </Section>
+      </NeonSection>
 
       {casino ? (
         <CasinoSettings
@@ -236,11 +267,11 @@ export default function LobbyScreen({
 
       {isHost ? (
         <>
-          <Section title="Nombre de manches">
+          <NeonSection title="Nombre de manches">
             <Chips options={ROUND_OPTIONS.map((n) => ({ value: n, label: n }))} value={totalRounds} onChange={setTotalRounds} />
-          </Section>
+          </NeonSection>
 
-          <Section title="Cul sec final">
+          <NeonSection title="Cul sec final">
             <Chips
               options={[
                 { value: "last" as CulSecRule, label: "Le plus arrosé le boit" },
@@ -249,10 +280,10 @@ export default function LobbyScreen({
               value={culSecRule}
               onChange={setCulSecRule}
             />
-          </Section>
+          </NeonSection>
 
-          <Section title={`Mini-jeux · ${enabledIds.size} actifs`}>
-            <div className="grid grid-cols-2 gap-2">
+          <NeonSection title="Mini-jeux" count={`${enabledIds.size} sur ${ROUND_TYPES.length}`}>
+            <div className="nx-games">
               {ROUND_TYPES.map((t) => {
                 const on = enabledIds.has(t.id);
                 const tooFew = t.minPlayers > tableSize;
@@ -262,20 +293,16 @@ export default function LobbyScreen({
                     type="button"
                     onClick={() => toggle(t.id)}
                     aria-pressed={on}
-                    className={`cs-card flex min-h-[84px] flex-col items-start justify-between gap-1 p-3 text-left transition active:scale-[0.97] ${
-                      on ? "border-neon/60! bg-neon/10!" : "opacity-55"
-                    }`}
+                    className="nx-game"
                   >
                     <span className="flex w-full items-center justify-between">
-                      <span className="text-2xl">{t.icon}</span>
-                      <span
-                        className={`grid h-6 w-6 place-items-center rounded-full text-xs font-black ${on ? "bg-neon text-white" : "border border-white/25"}`}
-                      >
-                        {on ? "✓" : ""}
+                      <span className="nx-emoji" aria-hidden="true">
+                        {t.icon}
                       </span>
+                      <span className="nx-lamp">{on && <IconCheck />}</span>
                     </span>
                     <span className="font-display text-[0.98rem] font-bold leading-tight">{t.label}</span>
-                    <span className={`text-[0.72rem] ${tooFew && on ? "text-amber" : "text-mute"}`}>
+                    <span className={`text-[0.75rem] ${tooFew && on ? "text-amber" : "text-mute"}`}>
                       {tooFew ? `${t.minPlayers} joueurs min · sauté` : t.minPlayers > 1 ? `${t.minPlayers}+ joueurs` : "Dès 1 joueur"}
                     </span>
                   </button>
@@ -283,9 +310,9 @@ export default function LobbyScreen({
               })}
             </div>
             {!enoughGames && <Note tone="danger">Choisis au moins {MIN_ENABLED_ROUND_TYPES} mini-jeux.</Note>}
-          </Section>
+          </NeonSection>
 
-          <Section title="Ambiance">
+          <NeonSection title="Ambiance">
             <AdultToggle
               on={adultMode}
               confirming={confirmingAdult}
@@ -301,24 +328,24 @@ export default function LobbyScreen({
               }}
               onCancel={() => setConfirmingAdult(false)}
             />
-          </Section>
+          </NeonSection>
 
-          <Section title="Bots 🤖">
+          <NeonSection title="Bots">
             <Card className="flex items-center justify-between gap-3">
               <p className="text-[0.9rem] leading-snug text-ink-2">
                 {solo ? "Mode solo : les bots jouent contre toi." : "Complète la table avec des joueurs virtuels."}
               </p>
               <Stepper value={botCount} min={autoBots} max={MAX_BOTS} onChange={setExtraBots} />
             </Card>
-          </Section>
+          </NeonSection>
         </>
       ) : (
-        <Section title="Comment ça marche">
+        <NeonSection title="Comment ça marche">
           <Card className="text-[0.95rem] leading-relaxed text-ink-2">
             À chaque manche, un mini-jeu est tiré au hasard. Les règles s&apos;affichent avant chaque jeu, et l&apos;appli
             compte les gorgées de chacun. Garde ton téléphone allumé !
           </Card>
-        </Section>
+        </NeonSection>
       )}
       </>
       )}
@@ -363,7 +390,7 @@ function TableQuestions({
   }
 
   return (
-    <Section title={`Questions de la table ✍️${total ? ` · ${total}` : ""}`}>
+    <NeonSection title="Questions de la table" count={total ? total : undefined}>
       <Card>
         <p className="mb-3 text-[0.88rem] leading-snug text-ink-2">
           En attendant le lancement, glisse jusqu&apos;à {MAX_CUSTOM_QUESTIONS_PER_PLAYER} questions sur les gens présents. Elles
@@ -419,14 +446,14 @@ function TableQuestions({
                 onChange={(e) => setQui(e.target.value)}
               />
             )}
-            <Button type="submit" variant="secondary" size="sm" disabled={!valid || busy}>
+            <Button type="submit" variant="secondary" size="sm" className="nx-tube nx-cyan" disabled={!valid || busy}>
               Ajouter ma question
             </Button>
           </form>
         )}
         {error && <div className="mt-2"><Note tone="danger">{error}</Note></div>}
       </Card>
-    </Section>
+    </NeonSection>
   );
 }
 
@@ -464,9 +491,7 @@ function AdultToggle({
               : "Contenu cru pour Tu préfères, Qui de nous, Undercover et Mèmes."}
           </span>
         </span>
-        <span className={`relative h-7 w-12 shrink-0 rounded-full transition ${on ? "bg-danger" : "bg-white/15"}`}>
-          <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${on ? "left-6" : "left-1"}`} />
-        </span>
+        <span className="nx-switch" data-on={on} />
       </button>
       {confirming && !on && (
         <div ref={confirmRef} className="animate-pop mt-3 rounded-xl border border-danger/40 bg-danger/10 p-3">
