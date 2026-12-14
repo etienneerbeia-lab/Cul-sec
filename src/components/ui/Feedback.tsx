@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { serverNow } from "@/lib/clock";
 import { haptic } from "@/lib/haptics";
+import TimerPanic from "../anim/TimerPanic";
 
 // Pastille « gorgées ». 10 et plus = cul sec.
 export function Gulps({ n, prefix = "" }: { n: number; prefix?: string }) {
@@ -50,7 +51,20 @@ export function useCountdown(deadlineAt: number | null | undefined): number | nu
   return Math.max(0, deadlineAt - now);
 }
 
-export function TimerBar({ deadlineAt, totalMs, label = true }: { deadlineAt: number | null | undefined; totalMs: number; label?: boolean }) {
+// Chrono en barre : cyan → ambre → rouge, puis panique sur les 3 dernières
+// secondes (barre qui pulse, bords qui battent, 3-2-1). `panic` suit `label`
+// par défaut : les petits chronos sans chiffre restent discrets.
+export function TimerBar({
+  deadlineAt,
+  totalMs,
+  label = true,
+  panic = label,
+}: {
+  deadlineAt: number | null | undefined;
+  totalMs: number;
+  label?: boolean;
+  panic?: boolean;
+}) {
   const remaining = useCountdown(deadlineAt);
   const warned = useRef(false);
   const urgent = remaining !== null && remaining < 5000;
@@ -63,16 +77,20 @@ export function TimerBar({ deadlineAt, totalMs, label = true }: { deadlineAt: nu
   }, [urgent]);
   if (remaining === null) return null;
   const pct = Math.max(0, Math.min(100, (remaining / totalMs) * 100));
+  const tone = pct > 40 ? "cyan" : pct > 25 && !urgent ? "amber" : "danger";
+  const secs = Math.ceil(remaining / 1000);
+  const panicking = panic && remaining > 0 && secs <= 3;
   return (
     <div className="flex items-center gap-3">
-      <div className="cs-timer flex-1" data-urgent={urgent}>
+      <div className="cs-timer an-timer flex-1" data-urgent={urgent} data-tone={tone} data-panic={panicking}>
         <div style={{ width: `${pct}%` }} />
       </div>
       {label && (
-        <span className={`w-9 text-right font-display text-lg font-extrabold tabular-nums ${urgent ? "text-neon" : "text-ink-2"}`}>
-          {Math.ceil(remaining / 1000)}
+        <span className={`an-timer-num w-9 text-right font-display text-lg font-extrabold tabular-nums ${urgent ? "text-neon" : "text-ink-2"}`} data-tone={tone}>
+          {secs}
         </span>
       )}
+      {panicking && <TimerPanic digit={secs} />}
     </div>
   );
 }

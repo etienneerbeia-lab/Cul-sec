@@ -1,0 +1,180 @@
+/* Animations série 2 : undercover */
+
+/* Révélation de l'imposteur (~3 s) : projecteur, mise en avant rouge,
+   titre glitché puis les deux mots. */
+.an-uc-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 8px 16px;
+  border-radius: var(--radius-card);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: radial-gradient(120% 80% at 50% 0, var(--color-night-700), var(--color-night-900) 70%);
+  text-align: center;
+}
+.an-uc-cap {
+  font-size: 13px;
+  color: var(--color-mute);
+}
+
+/* Cône de lumière qui tombe sur l'imposteur (toujours au centre). */
+.an-uc-spot {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: -10%;
+  width: 180px;
+  height: 75%;
+  margin-left: -90px;
+  background: linear-gradient(rgba(255, 255, 255, 0.2), transparent 85%);
+  clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+  opacity: 0;
+  pointer-events: none;
+  animation: an-uc-fade 0.4s 0.4s forwards;
+}
+
+.an-uc-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding-top: 4px;
+}
+.an-uc-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 52px;
+  min-height: 86px;
+  padding: 8px 4px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 12px;
+}
+.an-uc-rest {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.an-uc-dim {
+  animation: an-uc-dim 0.5s 0.4s forwards;
+}
+@keyframes an-uc-dim {
+  to {
+    opacity: 0.25;
+    filter: grayscale(1);
+  }
+}
+.an-uc-sus {
+  width: 60px;
+  animation: an-uc-sus 0.6s 0.4s var(--ease-spring) forwards;
+}
+@keyframes an-uc-sus {
+  to {
+    transform: scale(1.15) translateY(4px);
+    border-color: var(--color-danger);
+    box-shadow: 0 0 30px rgba(255, 84, 104, 0.7);
+  }
+}
+
+/* Titre « IMPOSTEUR » : calques rose/cyan décalés qui sautent par à-coups. */
+.an-uc-glitch {
+  position: relative;
+  margin-top: 6px;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: #fff;
+  opacity: 0;
+  animation:
+    an-uc-fade 0.01s 0.8s forwards,
+    an-uc-gl 0.5s 0.8s steps(2) 3;
+}
+.an-uc-glitch::before,
+.an-uc-glitch::after {
+  content: attr(data-t);
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: screen;
+}
+.an-uc-glitch::before {
+  color: var(--color-neon);
+  transform: translate(-3px, 0);
+  animation: an-uc-g1 0.3s 0.8s steps(2) 6;
+}
+.an-uc-glitch::after {
+  color: var(--color-cyan);
+  transform: translate(3px, 0);
+  animation: an-uc-g2 0.3s 0.8s steps(2) 6;
+}
+@keyframes an-uc-g1 {
+  50% {
+    transform: translate(-6px, -2px);
+    clip-path: inset(0 0 55% 0);
+  }
+}
+@keyframes an-uc-g2 {
+  50% {
+    transform: translate(6px, 2px);
+    clip-path: inset(50% 0 0 0);
+  }
+}
+@keyframes an-uc-gl {
+  50% {
+    transform: skewX(-12deg);
+  }
+}
+
+.an-uc-words {
+  font-size: 15px;
+  color: var(--color-ink-2);
+  animation: an-uc-fade 0.4s 1.6s both;
+}
+.an-uc-words b {
+  color: var(--color-ink);
+}
+
+/* Le verdict et les gorgées n'arrivent qu'après la révélation. */
+.an-uc-after {
+  animation: an-uc-after 0.45s 2s var(--ease-out) both;
+}
+@keyframes an-uc-after {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* Mister White démasqué, en attente de sa dernière chance : halo rouge. */
+.an-uc-guess {
+  animation: an-uc-guess 1.6s var(--ease-out) infinite alternate;
+}
+@keyframes an-uc-guess {
+  from {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.07),
+      0 0 0 1px rgba(255, 84, 104, 0.3);
+  }
+  to {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.07),
+      0 0 0 1px rgba(255, 84, 104, 0.6),
+      0 0 28px rgba(255, 84, 104, 0.45);
+  }
+}
+
+@keyframes an-uc-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

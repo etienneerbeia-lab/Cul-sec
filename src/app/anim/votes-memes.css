@@ -1,0 +1,279 @@
+/* Animations série 2 : votes-memes */
+
+/* ---- #11 Dépouillement des votes (Tu préfères / Qui de nous) ----
+   Les jetons montent du bas et se posent sur chaque nom, puis les barres se
+   remplissent de haut en bas avec leur compte, puis le tampon « X boit N ! ».
+   Les styles de base sont l'état final : sans animation (.an-vote-still,
+   arrivée en cours de résultat), tout est déjà en place.
+   Délais via --d ; voir src/components/anim/VoteReveal.tsx. */
+.an-vote-tok {
+  display: block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  animation: an-vote-tok 0.5s var(--d, 0s) cubic-bezier(0.3, 0.7, 0.4, 1) both;
+  will-change: transform, opacity;
+}
+@keyframes an-vote-tok {
+  0% {
+    opacity: 0;
+    transform: translate(var(--tx, 0px), var(--ty, 160px)) scale(1.5);
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    transform: translate(0, -4px) scale(1.15);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Barre de fond d'une ligne : la découpe est portée par cette couche pour
+   que les jetons en vol ne soient pas rognés par la ligne. */
+.an-vote-bar {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.an-vote-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--w, 0%);
+  background: linear-gradient(90deg, rgba(155, 107, 255, 0.45), rgba(255, 61, 139, 0.45));
+}
+.an-vote-fill,
+.an-vote-grow {
+  animation: an-vote-fill 0.55s var(--d, 0s) var(--ease-out) both;
+}
+@keyframes an-vote-fill {
+  from {
+    width: 0;
+  }
+}
+
+/* Compte de voix qui apparaît avec sa barre */
+.an-vote-count {
+  display: inline-block;
+  animation: an-vote-count 0.35s var(--d, 0s) var(--ease-spring) both;
+}
+@keyframes an-vote-count {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+/* Tampon penché qui s'écrase : rouge (qui boit) ou doré (Légende d'or) */
+.an-vote-stamp {
+  display: inline-block;
+  max-width: 100%;
+  padding: 6px 14px;
+  border: 3px solid var(--color-danger);
+  border-radius: 10px;
+  background: rgba(18, 10, 34, 0.85);
+  color: var(--color-danger);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+  transform: rotate(-8deg);
+  box-shadow: 0 6px 18px -6px rgba(255, 84, 104, 0.6);
+  pointer-events: none;
+  animation: an-vote-stamp 0.4s var(--d, 0s) cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.an-vote-stamp[data-tone="gold"] {
+  border-color: var(--color-beer);
+  color: var(--color-beer);
+  box-shadow: 0 6px 18px -6px rgba(255, 201, 77, 0.6);
+}
+/* Le tampon arrive très agrandi : on le rogne en largeur pour ne jamais
+   faire défiler l'écran de côté. */
+.an-vote-clip {
+  overflow-x: clip;
+  padding: 6px 0;
+}
+@keyframes an-vote-stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-8deg) scale(2.6);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-8deg) scale(1);
+  }
+}
+
+/* ---- #14 Légende d'or et tomate (Mèmes) ----
+   La meilleure légende grossit avec un contour doré et reçoit le tampon
+   « Légende d'or » ; la moins drôle prend une tomate qui s'écrase (tache
+   derrière le texte) et la carte tremble. */
+.an-meme-slot {
+  position: relative;
+}
+.an-meme-gold {
+  position: relative;
+  border-color: var(--color-beer) !important;
+  transform: scale(1.04) rotate(-1deg);
+  box-shadow:
+    0 0 0 2px var(--color-beer),
+    0 0 28px rgba(255, 201, 77, 0.5);
+  animation: an-meme-gold 0.6s var(--d, 0s) var(--ease-spring) both;
+}
+@keyframes an-meme-gold {
+  from {
+    transform: none;
+    box-shadow:
+      0 0 0 0 rgba(255, 201, 77, 0),
+      0 0 0 rgba(255, 201, 77, 0);
+  }
+}
+/* Tampon posé sur le coin haut gauche de la carte */
+.an-meme-stamp {
+  position: absolute;
+  top: -12px;
+  left: 6px;
+  z-index: 2;
+  padding: 3px 10px;
+  border-width: 2px;
+  font-size: 0.8rem;
+}
+
+.an-meme-lose {
+  position: relative;
+  animation: an-meme-shake 0.45s var(--d, 0s) both;
+}
+/* Le contenu reste lisible au-dessus de la tache */
+.an-meme-lose > :not(.an-meme-splat) {
+  position: relative;
+  z-index: 1;
+}
+@keyframes an-meme-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-7px);
+  }
+  40%,
+  80% {
+    transform: translateX(7px);
+  }
+}
+.an-meme-tomato {
+  position: absolute;
+  top: 50%;
+  right: 22%;
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  margin: -20px -20px 0 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, #ff8a80, #ff5468 45%, #c4162a);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  animation: an-meme-throw 0.5s var(--d, 0s) cubic-bezier(0.5, 0, 1, 0.5) both;
+}
+/* Petite queue verte */
+.an-meme-tomato::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 14px;
+  height: 7px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: #3bb34a;
+}
+@keyframes an-meme-throw {
+  0% {
+    opacity: 1;
+    transform: translateY(-180px) rotate(-40deg);
+  }
+  90% {
+    opacity: 1;
+    transform: translateY(0) rotate(30deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0) scale(1.4, 0.5);
+  }
+}
+.an-meme-splat {
+  position: absolute;
+  top: 50%;
+  right: 22%;
+  z-index: 0;
+  width: 76px;
+  height: 54px;
+  margin: -27px -38px 0 0;
+  border-radius: 48% 52% 40% 60% / 55% 45% 55% 45%;
+  background: #d0202e;
+  box-shadow:
+    -22px 8px 0 -12px #d0202e,
+    30px -8px 0 -15px #d0202e,
+    12px 26px 0 -18px #d0202e;
+  opacity: 0.7;
+  pointer-events: none;
+  animation: an-meme-splat 0.4s var(--d, 0s) var(--ease-spring) both;
+}
+/* Coulures */
+.an-meme-splat::before,
+.an-meme-splat::after {
+  content: "";
+  position: absolute;
+  top: 70%;
+  width: 7px;
+  border-radius: 0 0 6px 6px;
+  background: #d0202e;
+  transform-origin: top;
+  animation: an-meme-drip 0.9s calc(var(--d, 0s) + 0.25s) var(--ease-out) both;
+}
+.an-meme-splat::before {
+  left: 24%;
+  height: 26px;
+}
+.an-meme-splat::after {
+  left: 62%;
+  height: 16px;
+  animation-delay: calc(var(--d, 0s) + 0.4s);
+}
+@keyframes an-meme-splat {
+  from {
+    opacity: 1;
+    transform: scale(0.2);
+  }
+}
+@keyframes an-meme-drip {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* Arrivée en cours de résultat : tout est déjà à sa place */
+.an-vote-still :is(.an-vote-tok, .an-vote-fill, .an-vote-grow, .an-vote-count, .an-vote-stamp, .an-meme-gold, .an-meme-lose, .an-meme-tomato, .an-meme-splat),
+.an-vote-still .an-meme-splat::before,
+.an-vote-still .an-meme-splat::after {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.an-vote-tok, .an-vote-fill, .an-vote-grow, .an-vote-count, .an-vote-stamp, .an-meme-gold, .an-meme-lose, .an-meme-tomato, .an-meme-splat) {
+    animation-delay: 0s !important;
+  }
+}

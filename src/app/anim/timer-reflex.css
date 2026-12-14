@@ -1,0 +1,242 @@
+/* Animations série 2 : timer-reflex */
+
+/* ------------------------------------------------------------------ */
+/* #10 — Chrono qui panique : cyan → ambre → rouge, puis cœur qui bat   */
+/* ------------------------------------------------------------------ */
+.cs-timer.an-timer {
+  overflow: visible;
+  transition:
+    transform 0.2s var(--ease-out),
+    box-shadow 0.2s var(--ease-out);
+}
+.cs-timer.an-timer > div {
+  background: var(--color-cyan);
+  transition:
+    width 0.25s linear,
+    background-color 0.6s linear,
+    box-shadow 0.6s linear;
+}
+.cs-timer.an-timer[data-tone="amber"] > div {
+  background: var(--color-amber);
+}
+.cs-timer.an-timer[data-tone="danger"] > div {
+  background: var(--color-danger);
+  box-shadow: 0 0 10px rgba(255, 84, 104, 0.6);
+}
+/* 3 dernières secondes : la barre gonfle et brille à chaque seconde. */
+.cs-timer.an-timer[data-panic="true"] {
+  animation: an-timer-pulse 0.5s ease-in-out infinite;
+}
+@keyframes an-timer-pulse {
+  50% {
+    transform: scaleY(1.8);
+    box-shadow: 0 0 14px var(--color-danger);
+  }
+}
+.an-timer-num[data-tone="danger"] {
+  color: var(--color-danger);
+}
+
+/* Calques plein écran (portés dans <body>). */
+.an-timer-beat,
+.an-timer-count {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+/* Bords de l'écran qui battent en rouge, une fois par seconde. */
+.an-timer-beat {
+  box-shadow: inset 0 0 70px 10px rgba(255, 84, 104, 0.75);
+  opacity: 0;
+  animation: an-timer-beat 0.7s ease-out both;
+}
+@keyframes an-timer-beat {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* Gros 3, 2, 1 au centre : pop puis fondu. */
+.an-timer-count {
+  display: grid;
+  place-items: center;
+}
+.an-timer-count > span {
+  font-family: var(--font-display);
+  font-size: clamp(5rem, 30vw, 8rem);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--color-danger);
+  text-shadow: 0 0 30px rgba(255, 84, 104, 0.7);
+  opacity: 0;
+  animation: an-timer-count 0.8s var(--ease-spring) both;
+}
+@keyframes an-timer-count {
+  0% {
+    opacity: 0;
+    transform: scale(2);
+  }
+  30% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  75% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* #12 — Flash du Réflexe                                              */
+/* ------------------------------------------------------------------ */
+.an-rx-pad {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.an-rx-pad > .reflex-big,
+.an-rx-pad > .reflex-small {
+  position: relative;
+  z-index: 1;
+}
+/* Flash blanc plein écran au passage au vert. */
+.an-rx-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: #fff;
+  pointer-events: none;
+  opacity: 0;
+  animation: an-rx-flash 0.35s ease-out both;
+}
+@keyframes an-rx-flash {
+  0% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* Onde de choc blanche depuis le centre du pad. */
+.an-rx-wave {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 80px;
+  height: 80px;
+  margin: -40px 0 0 -40px;
+  border-radius: 50%;
+  border: 5px solid rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+  opacity: 0;
+  animation: an-rx-wave 0.7s ease-out both;
+}
+@keyframes an-rx-wave {
+  from {
+    opacity: 1;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: scale(7);
+  }
+}
+.an-rx-pop {
+  animation: an-rx-pop 0.4s var(--ease-spring) both;
+}
+@keyframes an-rx-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+/* Ripple depuis le point de toucher. */
+.an-rx-ripple {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  margin: -30px 0 0 -30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+  opacity: 0;
+  animation: an-rx-ripple 0.6s ease-out both;
+}
+@keyframes an-rx-ripple {
+  from {
+    opacity: 1;
+    transform: scale(0.2);
+  }
+  to {
+    opacity: 0;
+    transform: scale(6);
+  }
+}
+/* Temps de réaction qui saute avec un ressort. */
+.an-rx-ms {
+  color: var(--color-lime);
+  text-shadow: 0 0 24px rgba(159, 242, 122, 0.45);
+  animation: an-rx-pop 0.45s 0.1s var(--ease-spring) both;
+}
+/* Faux départ : le pad tremble et la vitre se fissure. */
+.an-rx-pad.reflex-pad-early {
+  animation: an-rx-shake 0.45s ease-in-out both;
+}
+@keyframes an-rx-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  15% {
+    transform: translateX(-10px) rotate(-1deg);
+  }
+  35% {
+    transform: translateX(9px) rotate(1deg);
+  }
+  55% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+.an-rx-crack {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.an-rx-crack path {
+  fill: none;
+  stroke: rgba(255, 140, 155, 0.85);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  filter: drop-shadow(0 0 3px rgba(255, 84, 104, 0.9));
+  animation: an-rx-crack 0.35s ease-out both;
+}
+@keyframes an-rx-crack {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
