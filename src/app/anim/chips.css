@@ -1,0 +1,107 @@
+/* Animations : chips */
+
+/* ---- #5 Jetons vers le pot, puis vers le gagnant (Poker, Blackjack Table) ----
+   Couche posée sur la table ; chaque vol part de (--x0, --y0) et arrive en
+   (--x1, --y1) après --d. Voir src/components/anim/ChipFlights.tsx. */
+.an-chip-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+}
+.an-chip-fly {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(var(--x0), var(--y0)) translate(-50%, -50%);
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55));
+  animation: an-chip-fly 0.65s var(--d, 0s) var(--ease-out) both;
+  will-change: transform, opacity;
+}
+/* Petit saut en cloche pendant la glissade */
+.an-chip-hop {
+  animation: an-chip-hop 0.65s var(--d, 0s) ease-in-out both;
+}
+@keyframes an-chip-fly {
+  0% {
+    opacity: 0;
+    transform: translate(var(--x0), var(--y0)) translate(-50%, -50%) scale(0.7);
+  }
+  15% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x1), var(--y1)) translate(-50%, -50%) scale(0.9);
+  }
+}
+@keyframes an-chip-hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(-14px) scale(1.08);
+  }
+}
+
+/* « +N » qui monte au-dessus du gagnant */
+.an-chip-plus {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(var(--x1), var(--y1)) translate(-50%, -100%);
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  white-space: nowrap;
+  color: var(--color-lime);
+  text-shadow:
+    0 0 10px rgba(159, 242, 122, 0.6),
+    0 2px 3px rgba(0, 0, 0, 0.7);
+  animation: an-chip-plus 1.1s var(--d, 0s) ease-out both;
+}
+@keyframes an-chip-plus {
+  0% {
+    opacity: 0;
+    transform: translate(var(--x1), var(--y1)) translate(-50%, -100%)
+      translateY(10px);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x1), var(--y1)) translate(-50%, -100%)
+      translateY(-26px);
+  }
+}
+
+/* Solde du gagnant : flash vert + rebond */
+.an-chip-bal {
+  display: inline-block;
+  padding: 0 4px;
+  margin: 0 -4px;
+  border-radius: 6px;
+  animation: an-chip-bal 1.4s var(--d, 0s) both;
+}
+@keyframes an-chip-bal {
+  0% {
+    background: transparent;
+  }
+  20%,
+  70% {
+    background: rgba(159, 242, 122, 0.25);
+    color: var(--color-lime);
+    transform: scale(1.15);
+  }
+  100% {
+    background: transparent;
+    color: var(--color-lime);
+    transform: scale(1);
+  }
+}

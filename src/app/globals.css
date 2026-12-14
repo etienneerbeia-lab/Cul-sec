@@ -1,6 +1,12 @@
 @import "tailwindcss";
 @import "./games.css";
 @import "./tables.css";
+@import "./anim/final.css";
+@import "./anim/drink.css";
+@import "./anim/cards.css";
+@import "./anim/chips.css";
+@import "./anim/dice-archery.css";
+@import "./anim/transition.css";
 
 /* =========================================================================
    Cul-Sec — design system « bar de nuit »

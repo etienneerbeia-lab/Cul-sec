@@ -19,9 +19,12 @@ export default function DuelScreen() {
   const myPos = mySlug === d.a ? 0 : 1;
   const lastFlip = d.flips[d.flips.length - 1];
   const batailles = d.flips.filter((f) => f.a.value === f.b.value).length;
-  // Cartes affichées : celles du coup en cours, sinon celles du dernier coup.
-  const cardA = d.pendingA ?? (d.revealed[0] ? undefined : done ? lastFlip?.a : undefined);
-  const cardB = d.pendingB ?? (d.revealed[1] ? undefined : done ? lastFlip?.b : undefined);
+  // Cartes affichées : celles du coup en cours ; à la résolution (fin ou
+  // bataille tant que personne n'a rejoué), la paire du dernier coup.
+  const tie = !done && !!lastFlip && lastFlip.a.value === lastFlip.b.value && !d.pendingA && !d.pendingB;
+  const clash = done || tie;
+  const cardA = d.pendingA ?? (clash ? lastFlip?.a : undefined);
+  const cardB = d.pendingB ?? (clash ? lastFlip?.b : undefined);
   const stake = DUEL_BASE + 2 * batailles;
 
   let actions;
@@ -60,7 +63,10 @@ export default function DuelScreen() {
         </div>
       )}
 
-      <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+      <div
+        key={clash ? `clash-${d.flips.length}` : "flip"}
+        className={`mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2 overflow-x-clip ${clash ? "an-card-duel" : ""} ${tie ? "an-card-tie" : ""}`}
+      >
         {[
           { p: pa, card: cardA, side: "a" as const },
           null,
@@ -70,7 +76,9 @@ export default function DuelScreen() {
             <div key={slot.p.slug} className="flex flex-col items-center gap-2">
               <Avatar name={slot.p.name} slug={slot.p.slug} size={48} />
               <PlayerName name={slot.p.name} me={slot.p.slug === mySlug} />
-              <div className={done && d.winner === slot.side ? "drop-shadow-[0_0_24px_rgba(159,242,122,0.6)]" : ""}>
+              <div
+                className={`${clash ? `an-card-clash-${slot.side}` : ""} ${done && d.winner === slot.side ? "drop-shadow-[0_0_24px_rgba(159,242,122,0.6)]" : ""}`}
+              >
                 <PlayingCardV2 card={slot.card} faceDown={!slot.card} size="md" />
               </div>
               {d.stage === "bets" && (
@@ -80,10 +88,19 @@ export default function DuelScreen() {
               )}
             </div>
           ) : (
-            <div key={i} className="font-display text-3xl font-extrabold text-neon">VS</div>
+            <div key={i} className="relative font-display text-3xl font-extrabold text-neon">
+              {tie && <span aria-hidden className="an-card-burst" />}
+              <span className="relative">VS</span>
+            </div>
           )
         )}
       </div>
+
+      {tie && (
+        <div key={`bat-${d.flips.length}`} className="an-card-bataille mt-3 text-center font-display text-4xl font-extrabold text-beer">
+          BATAILLE !
+        </div>
+      )}
 
       {batailles > 0 && (
         <div className="mt-4 flex flex-wrap justify-center gap-2">

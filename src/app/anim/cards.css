@@ -1,0 +1,110 @@
+/* Animations : cards */
+
+/* ---- #4 Carte retournée en 3D (Plus ou Moins) ---- */
+/* Dos et face dos à dos : le conteneur pivote de -180° (dos visible) à 0°
+   (face visible) et se soulève à mi-course. */
+.an-card-flip3d {
+  transform-style: preserve-3d;
+  animation: an-card-flip 0.8s var(--ease-out) both;
+}
+.an-card-side {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.an-card-back {
+  transform: rotateY(180deg);
+}
+@keyframes an-card-flip {
+  0% {
+    transform: rotateY(-180deg);
+  }
+  50% {
+    transform: rotateY(-90deg) translateY(-14px) scale(1.08);
+  }
+  100% {
+    transform: rotateY(0deg);
+  }
+}
+
+/* ---- #4 Bataille : les cartes arrivent des côtés et s'entrechoquent ---- */
+.an-card-clash-a {
+  animation: an-card-clash-a 0.7s both;
+}
+.an-card-clash-b {
+  animation: an-card-clash-b 0.7s both;
+}
+@keyframes an-card-clash-a {
+  0% {
+    transform: translateX(-130%) rotate(-30deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0);
+  }
+  70% {
+    transform: translateX(34px) rotate(-6deg);
+    animation-timing-function: var(--ease-out);
+  }
+  100% {
+    transform: rotate(-6deg);
+  }
+}
+@keyframes an-card-clash-b {
+  0% {
+    transform: translateX(130%) rotate(30deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0);
+  }
+  70% {
+    transform: translateX(-34px) rotate(6deg);
+    animation-timing-function: var(--ease-out);
+  }
+  100% {
+    transform: rotate(6deg);
+  }
+}
+
+/* Égalité : flash, secousse de la rangée, « BATAILLE ! » qui claque. */
+.an-card-tie {
+  animation: an-card-shake 0.35s 0.5s both;
+}
+.an-card-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 140px;
+  height: 140px;
+  margin: -70px 0 0 -70px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 201, 77, 0.9), rgba(255, 61, 139, 0.4) 45%, transparent 70%);
+  animation: an-card-burst 0.6s 0.45s ease-out both;
+}
+@keyframes an-card-burst {
+  from {
+    transform: scale(0.2);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+.an-card-bataille {
+  text-shadow:
+    0 0 18px rgba(255, 61, 139, 0.9),
+    0 0 4px rgba(255, 61, 139, 0.6);
+  animation:
+    cs-pop 0.4s 0.55s var(--ease-spring) both,
+    an-card-shake 0.4s 0.95s 2;
+}
+@keyframes an-card-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-7px);
+  }
+  40%,
+  80% {
+    transform: translateX(7px);
+  }
+}

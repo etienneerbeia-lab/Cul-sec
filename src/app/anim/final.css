@@ -1,0 +1,153 @@
+/* Animations : final */
+
+/* --- #1 Confettis (Soirée + Casino) --------------------------------- */
+.an-final-confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+}
+.an-final-cf {
+  position: absolute;
+  top: -20px;
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  animation: an-final-fall var(--an-final-d, 2.5s) var(--an-final-w, 0s) linear both;
+}
+.an-final-cf-round {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+@keyframes an-final-fall {
+  0% {
+    transform: translate(0, 0) rotate(0);
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--an-final-x, 0), calc(100vh + 40px)) rotate(var(--an-final-r, 720deg));
+    opacity: 0;
+  }
+}
+
+/* --- #1 Mousse de bière (Soirée) ------------------------------------ */
+/* z-index -1 dans <body> (fixed = contexte d'empilement) : derrière #app. */
+.an-final-foam-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.an-final-foam {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: 0;
+  height: 0;
+  background: linear-gradient(#ffd76a, #e8a21c);
+  /* Monte, puis redescend en fine bande discrète pour laisser lire les boutons. */
+  animation:
+    an-final-foam-up 1.6s 0.3s var(--ease-out) both,
+    an-final-foam-settle 1.4s 4.5s ease-in-out forwards;
+}
+.an-final-foam::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -18px;
+  height: 30px;
+  background: radial-gradient(circle at 10px 16px, #fff8e6 12px, transparent 13px) 0 0 / 26px 30px repeat-x;
+  animation: an-final-wave 2.4s linear infinite;
+}
+@keyframes an-final-foam-up {
+  from {
+    height: 0;
+    opacity: 0.9;
+  }
+  to {
+    height: 30%;
+    opacity: 0.9;
+  }
+}
+@keyframes an-final-foam-settle {
+  from {
+    height: 30%;
+    opacity: 0.9;
+  }
+  to {
+    height: 8%;
+    opacity: 0.35;
+  }
+}
+@keyframes an-final-wave {
+  to {
+    background-position: 26px 0;
+  }
+}
+.an-final-bub {
+  position: absolute;
+  bottom: 8%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+  animation: an-final-bubble 1.8s ease-in infinite both;
+}
+@keyframes an-final-bubble {
+  from {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  to {
+    transform: translateY(-90px);
+    opacity: 0;
+  }
+}
+
+/* --- #2 Podium qui monte -------------------------------------------- */
+/* overflow: clip : les marches sortent du « sol » ; padding pour la couronne. */
+.an-final-podium {
+  overflow: clip;
+  padding-top: 2.5rem;
+}
+.an-final-step {
+  animation: an-final-up 0.7s var(--ease-spring) both;
+}
+@keyframes an-final-up {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: none;
+  }
+}
+.an-final-crown {
+  position: absolute;
+  top: -34px;
+  left: 50%;
+  margin-left: -15px;
+  font-size: 28px;
+  line-height: 1;
+  pointer-events: none;
+  animation: an-final-crown 0.7s 1.7s var(--ease-spring) both;
+}
+@keyframes an-final-crown {
+  from {
+    transform: translateY(-140px) rotate(-40deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
