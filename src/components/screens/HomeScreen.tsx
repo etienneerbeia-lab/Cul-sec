@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { Button } from "../ui/Button";
 import { TextField } from "../ui/Form";
-import { Kicker, Note, Screen } from "../ui/Layout";
+import { Note, Screen } from "../ui/Layout";
+import { IconDice, IconPint, IconTrophy, useBarScene } from "../neon/Neon";
 
 const NAME_KEY = "cs:name";
 
@@ -37,6 +38,7 @@ export default function HomeScreen({
   const [code, setCode] = useState(codeFromUrl);
   const [mode, setMode] = useState<"choose" | "create" | "join">(() => (codeFromUrl() ? "join" : "choose"));
   const [name, setName] = useState(() => readStored(NAME_KEY));
+  useBarScene();
 
   const remember = (n: string) => {
     try {
@@ -58,36 +60,37 @@ export default function HomeScreen({
       <Screen
         actions={
           <>
-            <Button onClick={() => setMode("create")}>Créer une partie</Button>
-            <Button variant="secondary" onClick={() => setMode("join")}>
-              Rejoindre avec un code
+            <Button className="nx-tube" onClick={() => setMode("create")}>
+              Ouvrir un salon
+            </Button>
+            <Button variant="secondary" className="nx-tube nx-cyan" onClick={() => setMode("join")}>
+              J&apos;ai un code
             </Button>
           </>
         }
       >
-        <div className="flex flex-1 flex-col items-center justify-center gap-6 py-6 text-center">
-          <PintGlass />
-          <div>
-            <h1 className="font-display text-[3.6rem] font-extrabold leading-[0.9] tracking-[-0.04em]">
-              Cul<span className="cs-neon-text">·</span>Sec
+        <div className="flex flex-1 flex-col items-center justify-center gap-7 py-6 text-center">
+          <div className="nx-plate w-full">
+            <h1 className="nx-logo nx-on-1 m-0">
+              Cul<span className="nx-dot" aria-label="-" role="img" />Sec
             </h1>
-            <p className="mx-auto mt-3 max-w-[30ch] text-[1.05rem] leading-snug text-ink-2">
+            <p className="nx-script nx-on-2 mt-1 mb-0">bar à jeux</p>
+          </div>
+          <div className="flex flex-col items-center gap-3">
+            <span className="nx-open nx-on-3">OUVERT</span>
+            <p className="m-0 max-w-[30ch] text-[1.05rem] leading-snug text-ink-2">
               Les jeux à boire de la soirée, chacun sur son téléphone.
             </p>
           </div>
-          <div className="stagger grid w-full gap-2 text-left">
-            {[
-              ["🎲", "Un mini-jeu tiré au hasard à chaque manche"],
-              ["🍺", "Les gorgées sont comptées pour toi"],
-              ["🏆", "À la fin, le classement désigne le cul sec"],
-            ].map(([icon, text]) => (
-              <div key={text} className="cs-row">
-                <span className="grid h-10 w-10 place-items-center rounded-full bg-white/[0.07] text-xl">{icon}</span>
-                <span className="font-medium text-ink-2">{text}</span>
+          <div className="nx-points w-full max-w-[34ch]">
+            {POINTS.map(({ Icon, color, text }) => (
+              <div key={text} className="nx-point" style={{ "--c": color } as CSSProperties}>
+                <Icon />
+                <span>{text}</span>
               </div>
             ))}
           </div>
-          <p className="text-[0.78rem] text-mute">À consommer avec modération. Buvez de l&apos;eau entre deux manches.</p>
+          <p className="m-0 text-[0.8rem] text-mute">À consommer avec modération. Buvez de l&apos;eau entre deux manches.</p>
         </div>
       </Screen>
     );
@@ -97,7 +100,7 @@ export default function HomeScreen({
     <Screen
       actions={
         <>
-          <Button disabled={!canSubmit || busy} onClick={submit}>
+          <Button className={`nx-tube ${mode === "join" ? "nx-cyan" : ""}`} disabled={!canSubmit || busy} onClick={submit}>
             {busy ? "Connexion…" : mode === "create" ? "Ouvrir le salon" : "Entrer dans le salon"}
           </Button>
           <Button
@@ -112,15 +115,12 @@ export default function HomeScreen({
         </>
       }
     >
-      <div className="flex flex-1 flex-col justify-center gap-5 py-6">
-        <div>
-          <Kicker>{mode === "create" ? "Nouvelle partie" : "Rejoindre"}</Kicker>
-          <h1 className="mt-1 font-display text-[2.2rem] font-extrabold leading-none">
-            {mode === "create" ? "Tu ouvres le bar" : "Entre dans la partie"}
-          </h1>
-        </div>
+      <div className="flex flex-1 flex-col justify-center gap-6 py-6">
+        <h1 className={`nx-title nx-on-1 m-0 ${mode === "create" ? "nx-pinkish" : ""}`}>
+          {mode === "create" ? "Tu ouvres le bar" : "Entre dans la partie"}
+        </h1>
         <form
-          className="flex flex-col gap-3"
+          className="flex flex-col gap-4"
           onSubmit={(e) => {
             e.preventDefault();
             submit();
@@ -128,14 +128,14 @@ export default function HomeScreen({
         >
           {mode === "join" && (
             <label className="flex flex-col gap-2">
-              <Kicker>Code de la partie</Kicker>
+              <span className="nx-label">Code de la partie</span>
               <TextField
                 value={code}
                 inputMode="text"
                 autoCapitalize="characters"
                 maxLength={4}
                 placeholder="ABCD"
-                className="text-center font-display text-3xl! font-extrabold tracking-[0.5em] uppercase"
+                className="nx-codefield text-center text-3xl! tracking-[0.3em] uppercase"
                 onChange={(e) => {
                   setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""));
                   clearError();
@@ -144,7 +144,7 @@ export default function HomeScreen({
             </label>
           )}
           <label className="flex flex-col gap-2">
-            <Kicker>Ton prénom</Kicker>
+            <span className="nx-label">Ton prénom</span>
             <TextField
               value={name}
               maxLength={24}
@@ -168,34 +168,8 @@ export default function HomeScreen({
   );
 }
 
-// Pinte animée : mousse et bulles qui montent.
-function PintGlass() {
-  return (
-    <div className="relative h-[150px] w-[110px] animate-float">
-      <svg viewBox="0 0 110 150" className="absolute inset-0 h-full w-full drop-shadow-[0_18px_40px_rgba(255,182,39,0.35)]">
-        <defs>
-          <linearGradient id="beer" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#ffd36b" />
-            <stop offset="1" stopColor="#e8890c" />
-          </linearGradient>
-          <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="rgba(255,255,255,0.35)" />
-            <stop offset="0.5" stopColor="rgba(255,255,255,0.05)" />
-            <stop offset="1" stopColor="rgba(255,255,255,0.25)" />
-          </linearGradient>
-        </defs>
-        <path d="M14 28 L96 28 L86 140 Q85 146 79 146 L31 146 Q25 146 24 140 Z" fill="url(#beer)" />
-        <path d="M10 22 Q20 6 38 14 Q50 2 66 12 Q84 4 98 20 Q104 30 92 34 L18 34 Q4 32 10 22 Z" fill="#fff8ea" />
-        <path d="M10 22 L100 22 L88 142 Q87 148 80 148 L30 148 Q23 148 22 142 Z" fill="url(#glass)" stroke="rgba(255,255,255,0.5)" strokeWidth="2" />
-        <rect x="28" y="40" width="6" height="90" rx="3" fill="rgba(255,255,255,0.35)" />
-      </svg>
-      {[18, 36, 52, 66, 44].map((left, i) => (
-        <span
-          key={i}
-          className="absolute bottom-3 h-1.5 w-1.5 rounded-full bg-white/80"
-          style={{ left: left + 12, animation: `cs-bubble ${2.2 + i * 0.35}s ${i * 0.5}s ease-in infinite` }}
-        />
-      ))}
-    </div>
-  );
-}
+const POINTS = [
+  { Icon: IconDice, color: "#45e3ff", text: "Un mini-jeu tiré au hasard à chaque manche" },
+  { Icon: IconPint, color: "#ffb627", text: "Les gorgées sont comptées pour toi" },
+  { Icon: IconTrophy, color: "#ff3d8b", text: "À la fin, le classement désigne le cul sec" },
+];

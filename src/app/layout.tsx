@@ -12,6 +12,21 @@ const display = localFont({
   display: "swap",
 });
 
+// Enseigne néon (accueil et salon) : tubes et écriture cursive.
+const monoton = localFont({
+  src: "./fonts/monoton.woff2",
+  variable: "--font-monoton",
+  weight: "400",
+  display: "swap",
+});
+
+const yellowtail = localFont({
+  src: "./fonts/yellowtail.woff2",
+  variable: "--font-yellowtail",
+  weight: "400",
+  display: "swap",
+});
+
 const sans = localFont({
   src: "./fonts/inter.woff2",
   variable: "--font-inter",
@@ -48,7 +63,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${display.variable} ${sans.variable}`}>
+    <html lang="fr" className={`${display.variable} ${sans.variable} ${monoton.variable} ${yellowtail.variable}`}>
       <body>
         {children}
         <ServiceWorkerRegister />

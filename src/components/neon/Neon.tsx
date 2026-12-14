@@ -1,0 +1,108 @@
+"use client";
+
+import { useEffect, type ReactNode, type SVGProps } from "react";
+
+// Décor « enseigne néon » de l'accueil et du salon : mur de briques sur le
+// fond de page, tant que l'écran est monté.
+export function useBarScene() {
+  useEffect(() => {
+    const body = document.body;
+    body.dataset.scene = "bar";
+    return () => {
+      if (body.dataset.scene === "bar") delete body.dataset.scene;
+    };
+  }, []);
+}
+
+// Titre de section du salon : phrase simple, compteur optionnel en ambre.
+export function NeonSection({
+  title,
+  count,
+  children,
+  className = "",
+}: {
+  title: ReactNode;
+  count?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section className={`nx-section ${className}`}>
+      <h2 className="nx-h2">
+        {title}
+        {count !== undefined && <span className="nx-count">{count}</span>}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+// Icônes dessinées comme des tubes : un seul trait, arrondi, même épaisseur.
+function Svg({ children, ...rest }: SVGProps<SVGSVGElement> & { children: ReactNode }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      {...rest}
+    >
+      {children}
+    </svg>
+  );
+}
+
+export const IconDice = (p: SVGProps<SVGSVGElement>) => (
+  <Svg {...p}>
+    <rect x="3.5" y="3.5" width="17" height="17" rx="4" />
+    <circle cx="8.5" cy="8.5" r="0.6" fill="currentColor" />
+    <circle cx="15.5" cy="15.5" r="0.6" fill="currentColor" />
+    <circle cx="12" cy="12" r="0.6" fill="currentColor" />
+  </Svg>
+);
+
+export const IconPint = (p: SVGProps<SVGSVGElement>) => (
+  <Svg {...p}>
+    <path d="M6 5h11l-1.3 14.2a1.5 1.5 0 0 1-1.5 1.3H8.8a1.5 1.5 0 0 1-1.5-1.3L6 5Z" />
+    <path d="M6.4 9h10.2" />
+    <path d="M17 8h1.5a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2" />
+  </Svg>
+);
+
+export const IconTrophy = (p: SVGProps<SVGSVGElement>) => (
+  <Svg {...p}>
+    <path d="M8 4h8v5a4 4 0 0 1-8 0V4Z" />
+    <path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4" />
+    <path d="M12 13v4M8.5 20h7M10 17h4" />
+  </Svg>
+);
+
+export const IconShare = (p: SVGProps<SVGSVGElement>) => (
+  <Svg {...p}>
+    <path d="M12 15V4M8 7.5 12 3.5l4 4" />
+    <path d="M7 10.5H6a2 2 0 0 0-2 2V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5.5a2 2 0 0 0-2-2h-1" />
+  </Svg>
+);
+
+export const IconCheck = (p: SVGProps<SVGSVGElement>) => (
+  <Svg {...p}>
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </Svg>
+);
+
+export const IconBot = (p: SVGProps<SVGSVGElement>) => (
+  <Svg {...p}>
+    <rect x="4.5" y="8" width="15" height="11" rx="3.5" />
+    <path d="M12 8V4.5M9.5 13h.01M14.5 13h.01M2.5 12.5v3M21.5 12.5v3" />
+    <circle cx="12" cy="4" r="1" />
+  </Svg>
+);
+
+export const IconPencil = (p: SVGProps<SVGSVGElement>) => (
+  <Svg {...p}>
+    <path d="M14.5 5.5 18.5 9.5M4 20l1-4.5L15.5 5a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L8.5 19 4 20Z" />
+  </Svg>
+);
