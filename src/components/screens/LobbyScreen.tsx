@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ROUND_TYPES } from "@/lib/game/roundTypes";
 import {
   MAX_CUSTOM_QUESTIONS_PER_PLAYER,
@@ -15,7 +15,7 @@ import { Button } from "../ui/Button";
 import { Chips, Stepper, TextField } from "../ui/Form";
 import { Waiting } from "../ui/Feedback";
 import { Card, Kicker, Note, Screen, Section } from "../ui/Layout";
-import { PlayerRow } from "../ui/Players";
+import { PlayerRow, playerColor } from "../ui/Players";
 import { casinoBotBounds, CasinoSettings, UniverseSwitch } from "../casino/CasinoLobby";
 import { casinoGameById } from "@/lib/casino/catalog";
 import type { CasinoGameId, CasinoOptions, Universe } from "@/lib/casino/types";
@@ -164,7 +164,7 @@ export default function LobbyScreen({
       <Card className="relative overflow-hidden text-center">
         <div className="pointer-events-none absolute -top-16 left-1/2 h-40 w-64 -translate-x-1/2 rounded-full bg-neon/25 blur-3xl" />
         <Kicker>Code de la partie</Kicker>
-        <div className="cs-neon-text my-1 font-display text-[3.4rem] font-extrabold leading-none tracking-[0.18em]">
+        <div className="cs-neon-text an-lobby-code my-1 font-display text-[3.4rem] font-extrabold leading-none tracking-[0.18em]">
           {roomCode}
         </div>
         <button type="button" onClick={share} className="mt-1 text-sm font-semibold text-ink-2 underline decoration-white/30 underline-offset-4">
@@ -175,28 +175,30 @@ export default function LobbyScreen({
       <UniverseSwitch value={universe} isHost={isHost} onChange={(u) => onSetup({ universe: u })} />
 
       <Section title={`À table · ${humans.length} joueur${humans.length > 1 ? "s" : ""}`}>
-        <div className="stagger flex flex-col gap-2">
-          {humans.map((p) =>
-            p.slug === mySlug && editing ? (
-              <RenameRow
-                key={p.slug}
-                name={p.name}
-                onDone={(n) => {
-                  setEditing(false);
-                  if (n && n !== p.name) onRename(n);
-                }}
-              />
-            ) : (
-              <PlayerRow
-                key={p.slug}
-                name={p.name}
-                slug={p.slug}
-                me={p.slug === mySlug}
-                detail={p.slug === mySlug ? "Touchez pour changer de prénom" : undefined}
-                onClick={p.slug === mySlug ? () => setEditing(true) : undefined}
-              />
-            )
-          )}
+        <div className="stagger an-lobby-list flex flex-col gap-2">
+          {/* Enveloppe clée par slug : seul un joueur qui arrive glisse et salue */}
+          {humans.map((p) => (
+            <div key={p.slug} className="an-lobby-row" style={{ "--an-c": playerColor(p.slug) } as CSSProperties}>
+              {p.slug === mySlug && editing ? (
+                <RenameRow
+                  name={p.name}
+                  onDone={(n) => {
+                    setEditing(false);
+                    if (n && n !== p.name) onRename(n);
+                  }}
+                />
+              ) : (
+                <PlayerRow
+                  name={p.name}
+                  slug={p.slug}
+                  me={p.slug === mySlug}
+                  detail={p.slug === mySlug ? "Touchez pour changer de prénom" : undefined}
+                  right={<span className="an-lobby-wave" aria-hidden="true">👋</span>}
+                  onClick={p.slug === mySlug ? () => setEditing(true) : undefined}
+                />
+              )}
+            </div>
+          ))}
           {(casino ? casinoBotCount : botCount) > 0 && (
             <div className="cs-row" data-dim="true">
               <span className="cs-avatar h-10 w-10 bg-violet/40 text-lg">🤖</span>

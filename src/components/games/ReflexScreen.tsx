@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { serverNow } from "@/lib/clock";
 import { haptic } from "@/lib/haptics";
 import { playSound } from "@/lib/sound";
 import type { ReflexTap } from "@/lib/game/types";
+import { ReflexCrack, ReflexFlash } from "../anim/ReflexFlash";
 import { useGame } from "../GameContext";
 import { Kicker, Screen } from "../ui/Layout";
 import { cleanName } from "../ui/Players";
@@ -69,6 +70,8 @@ function ReflexPlay({ onTap }: { onTap: (p: { ms: number } | { early: true }) =>
   const [green, setGreen] = useState(false);
   const greenAtRef = useRef<number | null>(null);
   const [local, setLocal] = useState<ReflexTap | undefined>(undefined);
+  // Point du toucher dans le pad, pour le ripple ou la fissure.
+  const [tapAt, setTapAt] = useState<{ x: number; y: number } | null>(null);
   const tapped = local !== undefined || myTap !== undefined;
   const shown = local !== undefined ? local : myTap;
 
@@ -89,9 +92,12 @@ function ReflexPlay({ onTap }: { onTap: (p: { ms: number } | { early: true }) =>
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [r.goAt, r.stage]);
 
-  function handleDown() {
+  function handleDown(e: PointerEvent<HTMLButtonElement>) {
     if (r.stage !== "wait" || tapped) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const at = { x: e.clientX - rect.left, y: e.clientY - rect.top };
     if (!green || greenAtRef.current === null) {
+      setTapAt(at);
       setLocal("early");
       haptic("warn");
       playSound("buzz");
@@ -99,6 +105,7 @@ function ReflexPlay({ onTap }: { onTap: (p: { ms: number } | { early: true }) =>
       return;
     }
     const ms = Math.round(performance.now() - greenAtRef.current);
+    setTapAt(at);
     setLocal(ms);
     haptic("impact");
     playSound("tap");
@@ -141,7 +148,7 @@ function ReflexPlay({ onTap }: { onTap: (p: { ms: number } | { early: true }) =>
       <button
         type="button"
         onPointerDown={handleDown}
-        className={`reflex-pad reflex-pad-${state}`}
+        className={`reflex-pad an-rx-pad reflex-pad-${state}`}
         style={{ touchAction: "manipulation" }}
       >
         {state === "wait" && (
@@ -150,16 +157,24 @@ function ReflexPlay({ onTap }: { onTap: (p: { ms: number } | { early: true }) =>
             <span className="reflex-small">Tape dès que ça passe au vert</span>
           </>
         )}
-        {state === "go" && <span className="reflex-big">TAPE !</span>}
+        {state === "go" && (
+          <>
+            <ReflexFlash />
+            <span className="an-rx-wave" aria-hidden />
+            <span className="reflex-big an-rx-pop">TAPE !</span>
+          </>
+        )}
         {state === "early" && (
           <>
+            {tapAt && <ReflexCrack x={tapAt.x} y={tapAt.y} />}
             <span className="reflex-big">Trop tôt !</span>
             <span className="reflex-small">Faux départ : 2 gorgées</span>
           </>
         )}
         {state === "done" && (
           <>
-            <span className="reflex-big tabular-nums">{shown} ms</span>
+            {tapAt && <span className="an-rx-ripple" style={{ left: tapAt.x, top: tapAt.y }} aria-hidden />}
+            <span className="reflex-big an-rx-ms tabular-nums">{shown} ms</span>
             <span className="reflex-small">On attend les autres…</span>
           </>
         )}

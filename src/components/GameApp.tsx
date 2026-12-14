@@ -11,13 +11,14 @@ import { RULES } from "@/lib/game/rules";
 import type { Card, CulSecRule, CustomQuestion, GameState, Player, RoundTypeId } from "@/lib/game/types";
 import { GameContext, type GameCtx } from "./GameContext";
 import { Button, IconButton } from "./ui/Button";
-import { CountUp, Sheet } from "./ui/Feedback";
+import { Sheet } from "./ui/Feedback";
 import { Kicker, Screen } from "./ui/Layout";
 import { PlayerRow } from "./ui/Players";
 import HomeScreen from "./screens/HomeScreen";
 import LobbyScreen from "./screens/LobbyScreen";
 import GameRouter from "./GameRouter";
 import DrinkOverlay from "./anim/DrinkOverlay";
+import GulpBadge from "./anim/GulpBadge";
 import RoundWipe from "./anim/RoundWipe";
 import { casinoGameById } from "@/lib/casino/catalog";
 import { formatChips } from "@/lib/chips/format";
@@ -302,9 +303,7 @@ export default function GameApp() {
           </div>
         )}
         {inGame && me && !casino && (
-          <div className={`cs-gulp ${myGulps === 0 ? "cs-gulp-zero" : ""}`} aria-label="Mes gorgées">
-            🍺 <CountUp value={myGulps} />
-          </div>
+          <GulpBadge value={myGulps} pop={drinkToast} />
         )}
         <IconButton label="Menu" onClick={() => setMenuOpen(true)}>
           ☰

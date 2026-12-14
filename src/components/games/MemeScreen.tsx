@@ -4,6 +4,8 @@
 import { useEffect, useRef, useState } from "react";
 import { serverNow } from "@/lib/clock";
 import { MEME_CAPTION_MS, MEME_VOTE_MS } from "@/lib/game/types";
+import { delay, useRevealOnce } from "../anim/VoteReveal";
+import { MemeSplat, MemeTomato, MEME_TIMING } from "../anim/MemeTomato";
 import { useGame } from "../GameContext";
 import { Button } from "../ui/Button";
 import { TextField } from "../ui/Form";
@@ -50,25 +52,53 @@ export default function MemeScreen() {
   const done = game.phase === "showdown";
   const [draft, setDraft] = useState("");
   const [picked, setPicked] = useState<string | null>(null);
+  const reveal = useRevealOnce(done);
 
   if (done) {
     const r = game.lastResults!;
     const tallies = r.memeTallies ?? [];
     const best = tallies[0];
+    // Animation #14 : Légende d'or pour la (ou les) plus votée(s), sauf si
+    // tout le monde est à égalité ; tomate sur la ou les moins drôles.
+    const top = best?.votes ?? 0;
+    const golds = top > 0 && tallies.some((t) => t.votes < top) ? tallies.filter((t) => t.votes === top).map((t) => t.slug) : [];
+    const losers = r.memeLeastFunny ?? [];
     return (
       <Screen actions={<NextRoundActions />}>
         <Meme url={r.memeUrl!} ratio={m.template.width / m.template.height} caption={best?.caption} />
         {best && <p className="mt-2 text-center text-sm text-mute">🏆 Légende de {cleanName(best.name)}</p>}
-        <div className="stagger mt-4 flex flex-col gap-2">
-          {tallies.map((t) => (
-            <div key={t.slug} className="cs-row items-start!" data-dim={(r.memeLeastFunny ?? []).includes(t.name)}>
-              <div className="min-w-0 flex-1 py-1">
-                <div className="font-semibold leading-snug">« {t.caption} »</div>
-                <div className="text-sm text-mute">{cleanName(t.name)}</div>
+        <div className={`stagger mt-4 flex flex-col gap-2 ${reveal ? "" : "an-vote-still"}`}>
+          {tallies.map((t, i) => {
+            const gold = golds.includes(t.slug);
+            const lose = losers.includes(t.name);
+            const hit = MEME_TIMING.splat + losers.indexOf(t.name) * 0.3;
+            return (
+              <div key={t.slug} className="an-meme-slot">
+                <div
+                  className={`cs-row items-start! ${gold ? "an-meme-gold" : ""} ${lose ? "an-meme-lose" : ""}`}
+                  data-dim={lose}
+                  style={delay(gold ? MEME_TIMING.gold : hit)}
+                >
+                  {lose && <MemeSplat at={hit} />}
+                  <div className="min-w-0 flex-1 py-1">
+                    <div className="font-semibold leading-snug">« {t.caption} »</div>
+                    <div className="text-sm text-mute">{cleanName(t.name)}</div>
+                  </div>
+                  <span className="font-display text-lg font-extrabold">
+                    <span className="an-vote-count" style={delay(0.35 + Math.min(i, 5) * 0.1)}>
+                      {t.votes} 👍
+                    </span>
+                  </span>
+                </div>
+                {lose && <MemeTomato at={hit} />}
+                {gold && (
+                  <div className="an-vote-stamp an-meme-stamp" data-tone="gold" style={delay(MEME_TIMING.stamp)}>
+                    Légende d&apos;or
+                  </div>
+                )}
               </div>
-              <span className="font-display text-lg font-extrabold">{t.votes} 👍</span>
-            </div>
-          ))}
+            );
+          })}
         </div>
         <div className="mt-5">
           <GulpList rows={sumGulps(game, (game.drinks ?? []).map((d) => ({ slug: d.slug, gulps: d.n })))} />

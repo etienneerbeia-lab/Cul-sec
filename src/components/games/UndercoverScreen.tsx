@@ -9,6 +9,7 @@ import { TimerBar, Verdict, Waiting } from "../ui/Feedback";
 import { Card, Kicker, Screen } from "../ui/Layout";
 import { Avatar, cleanName, PlayerRow } from "../ui/Players";
 import { GulpList, NextRoundActions, sumGulps } from "../ui/Results";
+import UndercoverReveal from "../anim/UndercoverReveal";
 
 const OUTCOME: Record<string, string> = {
   caught_direct: "Imposteur démasqué !",
@@ -51,29 +52,40 @@ export default function UndercoverScreen() {
 
   if (done) {
     const r = game.lastResults!;
+    // Le slug de l'imposteur est masqué côté client : on le retrouve par son nom.
+    const impostorSlug = game.playersPublic.find((p) => p.name === r.undercoverImpostorName)?.slug;
     return (
       <Screen actions={<NextRoundActions />}>
-        <Verdict tone={r.undercoverOutcome === "survived" || r.undercoverOutcome === "caught_correct_guess" ? "bad" : "good"}>
-          {OUTCOME[r.undercoverOutcome ?? "survived"]}
-        </Verdict>
-        <Card className="mt-4 text-center">
-          <Kicker>Le mot des civils</Kicker>
-          <div className="font-display text-3xl font-extrabold">{r.undercoverWord}</div>
-          <div className="mt-3 text-ink-2">
-            {cleanName(r.undercoverImpostorName ?? "")} était{" "}
-            {r.undercoverIsMisterWhite ? (
-              <b>Mister White</b>
-            ) : (
-              <>
-                l&apos;Undercover avec <b>{r.undercoverImpostorWord}</b>
-              </>
-            )}
-            {r.undercoverGuessText && <> · il a proposé « {r.undercoverGuessText} »</>}
+        <UndercoverReveal
+          players={game.playersPublic}
+          impostorSlug={impostorSlug}
+          impostorWord={r.undercoverImpostorWord}
+          civilWord={r.undercoverWord}
+          misterWhite={r.undercoverIsMisterWhite}
+        />
+        <div className="an-uc-after mt-4">
+          <Verdict tone={r.undercoverOutcome === "survived" || r.undercoverOutcome === "caught_correct_guess" ? "bad" : "good"}>
+            {OUTCOME[r.undercoverOutcome ?? "survived"]}
+          </Verdict>
+          <Card className="mt-4 text-center">
+            <Kicker>Le mot des civils</Kicker>
+            <div className="font-display text-3xl font-extrabold">{r.undercoverWord}</div>
+            <div className="mt-3 text-ink-2">
+              {cleanName(r.undercoverImpostorName ?? "")} était{" "}
+              {r.undercoverIsMisterWhite ? (
+                <b>Mister White</b>
+              ) : (
+                <>
+                  l&apos;Undercover avec <b>{r.undercoverImpostorWord}</b>
+                </>
+              )}
+              {r.undercoverGuessText && <> · il a proposé « {r.undercoverGuessText} »</>}
+            </div>
+          </Card>
+          {clueList}
+          <div className="mt-5">
+            <GulpList rows={sumGulps(game, (game.drinks ?? []).map((d) => ({ slug: d.slug, gulps: d.n })))} />
           </div>
-        </Card>
-        {clueList}
-        <div className="mt-5">
-          <GulpList rows={sumGulps(game, (game.drinks ?? []).map((d) => ({ slug: d.slug, gulps: d.n })))} />
         </div>
       </Screen>
     );
@@ -174,7 +186,7 @@ export default function UndercoverScreen() {
   } else if (game.phase === "undercoverGuess") {
     const iAmMw = myUndercoverWord === null && !eliminated;
     body = (
-      <Card className="mt-4 text-center">
+      <Card className="an-uc-guess mt-4 text-center">
         <div className="text-4xl">🤫</div>
         <div className="font-display text-xl font-extrabold">Mister White est démasqué !</div>
         <p className="text-ink-2">Il a une chance de deviner le mot des civils.</p>

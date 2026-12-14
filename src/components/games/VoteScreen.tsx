@@ -3,11 +3,12 @@
 import { useEffect, useRef } from "react";
 import { playSound } from "@/lib/sound";
 import { VOTE_MS } from "@/lib/vote/engine";
+import { delay, drinksText, TOKEN_COLORS, useRevealOnce, VoteStamp, VoteToken, voteTimeline } from "../anim/VoteReveal";
 import { useGame } from "../GameContext";
 import { OptionCard } from "../ui/Form";
 import { TimerBar, Waiting } from "../ui/Feedback";
 import { Card, Kicker, Screen } from "../ui/Layout";
-import { cleanName, PlayerRow } from "../ui/Players";
+import { cleanName, PlayerRow, playerColor } from "../ui/Players";
 import { GulpList, NextRoundActions, sumGulps } from "../ui/Results";
 
 export default function VoteScreen() {
@@ -23,6 +24,7 @@ export default function VoteScreen() {
     if (done && !wasDone.current) playSound("vote");
     wasDone.current = done;
   }, [done]);
+  const reveal = useRevealOnce(done);
   const waitingOn = game.playersPublic.filter((p) => !v.responded.includes(p.slug)).map((p) => cleanName(p.name));
 
   return (
@@ -77,21 +79,7 @@ export default function VoteScreen() {
                 ))}
             </div>
           ) : (
-            <div className="stagger flex flex-col gap-2">
-              {r!.voteTally!.map((t, i) => (
-                <div key={t.slug} className="cs-row" data-active={i === 0 && t.votes > 0}>
-                  <span className="flex-1 font-semibold">{cleanName(t.name)}</span>
-                  <div className="flex gap-1">
-                    {Array.from({ length: t.votes }).map((_, k) => (
-                      <span key={k} className="h-3 w-3 rounded-full bg-neon" style={{ animation: `cs-pop 0.4s ${0.15 * k}s both` }} />
-                    ))}
-                  </div>
-                  <span className="w-16 text-right font-display font-extrabold">
-                    {t.votes} voix
-                  </span>
-                </div>
-              ))}
-            </div>
+            <QuiResult reveal={reveal} />
           )}
         </>
       ) : !done ? (
@@ -105,7 +93,7 @@ export default function VoteScreen() {
           </OptionCard>
         </div>
       ) : (
-        <TpResult />
+        <TpResult reveal={reveal} />
       )}
 
       {done && (
@@ -123,7 +111,50 @@ function quiBody(prompt?: string): string {
   return `…${body}`;
 }
 
-function TpResult() {
+// Qui de nous : jetons (couleurs neutres, le vote est secret), barres et
+// tampon sur le ou les plus désignés (animation #11).
+function QuiResult({ reveal }: { reveal: boolean }) {
+  const { game } = useGame();
+  const tally = game.lastResults!.voteTally!;
+  const total = Math.max(1, tally.reduce((a, t) => a + t.votes, 0));
+  const tl = voteTimeline(tally.map((t) => t.votes));
+  const top = tally[0]?.votes ?? 0;
+  const losers = tally.filter((t) => top > 0 && t.votes === top).map((t) => cleanName(t.name));
+  // Rang du premier jeton de chaque ligne (les jetons partent un par un).
+  const first = tally.map((_, i) => tally.slice(0, i).reduce((a, t) => a + t.votes, 0));
+  return (
+    <div className={reveal ? "" : "an-vote-still"}>
+      <div className="stagger flex flex-col gap-2">
+        {tally.map((t, i) => (
+          <div key={t.slug} className="cs-row relative" data-active={i === 0 && t.votes > 0}>
+            <span className="an-vote-bar" aria-hidden="true">
+              <span className="an-vote-fill" style={delay(tl.bar(i), { "--w": `${Math.round((t.votes / total) * 100)}%` })} />
+            </span>
+            <span className="relative flex-1 font-semibold">{cleanName(t.name)}</span>
+            <div className="relative flex flex-wrap justify-end gap-1">
+              {Array.from({ length: t.votes }).map((_, j) => {
+                const n = first[i] + j;
+                return <VoteToken key={j} k={n} color={TOKEN_COLORS[n % TOKEN_COLORS.length]} at={tl.tok(n)} rowsBelow={tally.length - i} rowH={64} />;
+              })}
+            </div>
+            <span className="relative w-16 text-right font-display font-extrabold">
+              <span className="an-vote-count" style={delay(tl.bar(i))}>
+                {t.votes} voix
+              </span>
+            </span>
+          </div>
+        ))}
+      </div>
+      {losers.length > 0 && (
+        <div className="an-vote-clip mt-4 flex justify-center">
+          <VoteStamp at={tl.stamp}>{drinksText(losers, Math.min(5, top))}</VoteStamp>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TpResult({ reveal }: { reveal: boolean }) {
   const { game } = useGame();
   const r = game.lastResults!;
   const total = Math.max(1, (r.countA ?? 0) + (r.countB ?? 0));
@@ -131,29 +162,59 @@ function TpResult() {
     { key: "A", label: r.promptA!, count: r.countA ?? 0 },
     { key: "B", label: r.promptB!, count: r.countB ?? 0 },
   ];
+  // Animation #11 : votes publics, chaque jeton prend la couleur du votant.
+  const tl = voteTimeline(sides.map((s) => s.count));
+  const slugOf = (name: string) => game.playersPublic.find((p) => p.name === name)?.slug ?? name;
+  let stamp = "";
+  if (r.voteTie) stamp = "Égalité : tout le monde boit 1 !";
+  else {
+    const minor = (r.countA ?? 0) < (r.countB ?? 0) ? "A" : "B";
+    const names = (r.voteEntries ?? []).filter((e) => e.choice === minor).map((e) => cleanName(e.name));
+    if (names.length) stamp = drinksText(names, 2);
+  }
   return (
-    <div className="flex flex-col gap-3">
-      {sides.map((s) => {
+    <div className={`flex flex-col gap-3 ${reveal ? "" : "an-vote-still"}`}>
+      {sides.map((s, i) => {
         const pct = Math.round((s.count / total) * 100);
         const minority = !r.voteTie && s.count < total - s.count;
-        const names = (r.voteEntries ?? []).filter((e) => e.choice === s.key).map((e) => cleanName(e.name));
+        const entries = (r.voteEntries ?? []).filter((e) => e.choice === s.key);
+        const names = entries.map((e) => cleanName(e.name));
         return (
-          <Card key={s.key} className={`relative overflow-hidden ${minority ? "border-danger/50!" : ""}`}>
-            <div
-              className={`absolute inset-y-0 left-0 ${minority ? "bg-danger/15" : "bg-lime/12"}`}
-              style={{ width: `${pct}%`, transition: "width 1s var(--ease-out)" }}
-            />
+          <Card key={s.key} className={`relative ${minority ? "border-danger/50!" : ""}`}>
+            <span className="an-vote-bar" aria-hidden="true">
+              <span
+                className={`an-vote-grow absolute inset-y-0 left-0 ${minority ? "bg-danger/15" : "bg-lime/12"}`}
+                style={delay(tl.bar(i), { width: `${pct}%` })}
+              />
+            </span>
             <div className="relative flex items-start justify-between gap-3">
-              <div>
+              <div className="min-w-0">
                 <div className="font-semibold leading-snug">{s.label}</div>
                 <div className="mt-1 text-sm text-mute">{names.join(", ") || "Personne"}</div>
+                {entries.length > 0 && (
+                  <div className="mt-1.5 flex flex-wrap gap-1">
+                    {entries.map((e, j) => {
+                      const n = (i ? sides[0].count : 0) + j;
+                      return <VoteToken key={e.name} k={n} color={playerColor(slugOf(e.name))} at={tl.tok(n)} rowsBelow={sides.length - i} rowH={110} />;
+                    })}
+                  </div>
+                )}
               </div>
-              <div className="font-display text-2xl font-extrabold">{pct}%</div>
+              <div className="font-display text-2xl font-extrabold">
+                <span className="an-vote-count" style={delay(tl.bar(i))}>
+                  {pct}%
+                </span>
+              </div>
             </div>
           </Card>
         );
       })}
       {r.voteTie && <p className="text-center text-ink-2">Égalité parfaite : tout le monde trinque !</p>}
+      {stamp && (
+        <div className="an-vote-clip mt-1 flex justify-center">
+          <VoteStamp at={tl.stamp}>{stamp}</VoteStamp>
+        </div>
+      )}
     </div>
   );
 }

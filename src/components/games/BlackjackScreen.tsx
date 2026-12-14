@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { dealEventDelay, handValue, revealedCount } from "@/lib/blackjack/engine";
 import { toCode } from "@/lib/casino/cards";
 import type { BlackjackHand, BlackjackResultEntry, Card } from "@/lib/game/types";
 import { haptic } from "@/lib/haptics";
+import { BjHandFx, bjFxOf } from "../anim/BjHandFx";
 import { useGame } from "../GameContext";
 import { ArcBlackjackTable, type ArcHand, type ArcPlace } from "../casino/table/ArcBlackjackTable";
 import { useDealerChat } from "../casino/table/DealerChat";
@@ -46,6 +47,7 @@ export default function BlackjackScreen() {
   const done = game.phase === "showdown";
   const [bet, setBet] = useState(2);
   const chat = useDealerChat();
+  const tableRef = useRef<HTMLDivElement>(null);
 
   // Les cartes arrivent une à une (rejoue le journal de distribution), puis
   // la banque retourne sa carte cachée et tire ses cartes une par une, plus
@@ -204,6 +206,13 @@ export default function BlackjackScreen() {
     );
   }
 
+  const leftPlaces = others.slice(0, nLeft).map(placeOf);
+  const rightPlaces = others.slice(nLeft).reverse().map(placeOf);
+  const mePlace = meIdx >= 0 ? placeOf(bj.players[meIdx]) : null;
+  // Blackjack doré / main sautée : suit le rejeu, donc la carte est visible.
+  const lost = (bet: number) => `${bet} 🍺`;
+  const fx = [...[...leftPlaces, ...rightPlaces].flatMap((p) => bjFxOf(p, false, lost)), ...bjFxOf(mePlace, true, lost)];
+
   const stageLabel =
     bj.stage === "betting" ? "Mises · 1 à 5 gorgées" : done ? "Résultats" : turnPlayer ? "À vous de jouer" : !caughtUp ? "Distribution" : "La banque joue";
 
@@ -214,20 +223,23 @@ export default function BlackjackScreen() {
         <span className="text-[0.72rem] font-semibold text-mute">Contre la banque</span>
       </div>
 
-      <ArcBlackjackTable
-        dealer={{
-          cards: dealerSlots,
-          visible: dealerCards,
-          blackjack: false,
-          line: dealerDone && dealerCards.length > 1 ? (dealerTotal > 21 ? `La banque saute à ${dealerTotal} !` : `La banque fait ${dealerTotal}`) : null,
-        }}
-        left={others.slice(0, nLeft).map(placeOf)}
-        right={others.slice(nLeft).reverse().map(placeOf)}
-        me={meIdx >= 0 ? placeOf(bj.players[meIdx]) : null}
-        deadlineTotal={bj.stage === "betting" ? BET_MS : TURN_MS}
-        unit="🍺"
-        croupier={chat ? { look: chat.croupier.look, dealCount: shown, chat } : null}
-      />
+      <div ref={tableRef} className="relative flex flex-col">
+        <ArcBlackjackTable
+          dealer={{
+            cards: dealerSlots,
+            visible: dealerCards,
+            blackjack: false,
+            line: dealerDone && dealerCards.length > 1 ? (dealerTotal > 21 ? `La banque saute à ${dealerTotal} !` : `La banque fait ${dealerTotal}`) : null,
+          }}
+          left={leftPlaces}
+          right={rightPlaces}
+          me={mePlace}
+          deadlineTotal={bj.stage === "betting" ? BET_MS : TURN_MS}
+          unit="🍺"
+          croupier={chat ? { look: chat.croupier.look, dealCount: shown, chat } : null}
+        />
+        <BjHandFx rootRef={tableRef} hands={fx} />
+      </div>
 
       {pending?.slug === mySlug && (
         <div className="mt-4">

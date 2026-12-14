@@ -10,6 +10,7 @@ import { formatChips } from "@/lib/chips/format";
 import type { GameState } from "@/lib/game/types";
 import { haptic } from "@/lib/haptics";
 import { playSound } from "@/lib/sound";
+import { BjHandFx, bjFxOf } from "../anim/BjHandFx";
 import { ChipBalance, CHIP_FLY_MS, seatSel, useChipFlights } from "../anim/ChipFlights";
 import { useGame } from "../GameContext";
 import { Button } from "../ui/Button";
@@ -190,6 +191,13 @@ function Table() {
     };
   };
 
+  const leftPlaces = others.slice(0, nLeft).map(placeOf);
+  const rightPlaces = others.slice(nLeft).reverse().map(placeOf);
+  const mePlace = seated ? placeOf(mySlug) : null;
+  // Blackjack doré / main sautée : suit le rejeu, donc la carte est visible.
+  const lost = (bet: number) => `−${euro(bet)}`;
+  const fx = [...[...leftPlaces, ...rightPlaces].flatMap((p) => bjFxOf(p, false, lost)), ...bjFxOf(mePlace, true, lost)];
+
   const roundLabel = t.totalRounds > 0 ? `Manche ${t.round}/${t.totalRounds}` : `Manche ${t.round} · Dernier survivant`;
   const hasActions =
     seated &&
@@ -227,13 +235,14 @@ function Table() {
                     : `Le croupier fait ${dealerTotal}`
                 : null,
           }}
-          left={others.slice(0, nLeft).map(placeOf)}
-          right={others.slice(nLeft).reverse().map(placeOf)}
-          me={seated ? placeOf(mySlug) : null}
+          left={leftPlaces}
+          right={rightPlaces}
+          me={mePlace}
           deadlineTotal={t.stage === "betting" ? BJT_RULES.betMs : t.stage === "insurance" ? BJT_RULES.insuranceMs : BJT_RULES.actionMs}
           unit="€"
           croupier={chat ? { look: chat.croupier.look, dealCount: shown, chat } : null}
         />
+        <BjHandFx rootRef={tableRef} hands={fx} />
         {chipLayer}
       </div>
 
