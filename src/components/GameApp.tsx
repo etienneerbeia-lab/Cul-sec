@@ -533,6 +533,9 @@ export default function GameApp() {
 
 // Affiche « Tu bois N gorgées » (avec vibration) quand mon total augmente.
 // `burst` dure plus longtemps que le toast : c'est l'animation plein écran.
+// Délai avant « Tu bois ! » : le temps de voir le résultat de la manche.
+const DRINK_DELAY_MS = 2500;
+
 function useDrinkToast(game: GameState | null, myGulps: number, seated: boolean) {
   const [toast, setToast] = useState<{ n: number; id: number } | null>(null);
   const [burst, setBurst] = useState<{ n: number; id: number } | null>(null);
@@ -543,18 +546,25 @@ function useDrinkToast(game: GameState | null, myGulps: number, seated: boolean)
       last.current = null;
       return;
     }
+    // `last` n'avance qu'à l'annonce : deux gorgées reçues pendant le délai
+    // sont annoncées ensemble.
     const prev = last.current;
-    last.current = myGulps;
-    if (prev === null || myGulps <= prev) return;
-    haptic("drink");
-    playSound("drink");
+    if (prev === null || myGulps <= prev) {
+      last.current = myGulps;
+      return;
+    }
+    // On laisse d'abord le résultat s'afficher (dés qui roulent, cartes
+    // retournées…) avant d'annoncer qu'on boit.
     const id = Date.now();
     const show = setTimeout(() => {
+      last.current = myGulps;
+      haptic("drink");
+      playSound("drink");
       setToast({ n: myGulps - prev, id });
       setBurst({ n: myGulps - prev, id });
-    }, 0);
-    const hide = setTimeout(() => setToast((t) => (t?.id === id ? null : t)), 2800);
-    const hideBurst = setTimeout(() => setBurst((b) => (b?.id === id ? null : b)), 3600);
+    }, DRINK_DELAY_MS);
+    const hide = setTimeout(() => setToast((t) => (t?.id === id ? null : t)), DRINK_DELAY_MS + 2800);
+    const hideBurst = setTimeout(() => setBurst((b) => (b?.id === id ? null : b)), DRINK_DELAY_MS + 3600);
     return () => {
       clearTimeout(show);
       clearTimeout(hide);
