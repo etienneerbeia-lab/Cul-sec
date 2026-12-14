@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BJ_DEAL_MS, BJ_DEALER_MS } from "@/lib/blackjack/engine";
 import { BJT_RULES } from "@/lib/bjtable/config";
 import { legalFor, total, totalLabel } from "@/lib/bjtable/engine";
@@ -10,6 +10,7 @@ import { formatChips } from "@/lib/chips/format";
 import type { GameState } from "@/lib/game/types";
 import { haptic } from "@/lib/haptics";
 import { playSound } from "@/lib/sound";
+import { ChipBalance, CHIP_FLY_MS, seatSel, useChipFlights } from "../anim/ChipFlights";
 import { useGame } from "../GameContext";
 import { Button } from "../ui/Button";
 import { Kicker, Screen } from "../ui/Layout";
@@ -94,6 +95,29 @@ function Table() {
     playSound("tap");
   }, [myTurn, t.actSeq]);
 
+  // Jetons : mise → cercle de mise ; en fin de manche, la banque ramasse
+  // les mises perdues puis paie les gagnants.
+  const { ref: tableRef, fly, layer: chipLayer } = useChipFlights();
+  const prev = useRef<{ committed: Record<string, number>; results: boolean } | null>(null);
+  useEffect(() => {
+    const before = prev.current;
+    prev.current = { committed: chips.committed, results: showResults };
+    if (!before) return; // rien au premier rendu
+    const spot = (s: string) => seatSel(s, "[data-spot]");
+    const purse = (s: string) => [seatSel(s, "[data-name]"), spot(s)];
+    for (const [s, n] of Object.entries(chips.committed)) {
+      const d = n - (before.committed[s] ?? 0);
+      if (d > 0) fly(purse(s), spot(s), d);
+    }
+    if (showResults && !before.results) {
+      const lost = t.seats.filter((x) => (x.net ?? 0) < 0);
+      lost.forEach((x) => fly(spot(x.slug), "[data-dealer]", -(x.net ?? 0)));
+      t.seats
+        .filter((x) => (x.net ?? 0) > 0)
+        .forEach((x, i) => fly("[data-dealer]", purse(x.slug), x.net!, { delay: (lost.length ? 450 : 0) + i * 140, plus: `+${euro(x.net!)}` }));
+    }
+  }, [chips.committed, showResults, t.seats, fly]);
+
   const dealer = dealerView(t.log, shown, t.dealer.cards);
   const dealerRevealed = dealer.hidden === 0 && dealer.codes.length >= 2;
   const dealerTotal = dealer.codes.length ? total(dealer.codes) : 0;
@@ -141,7 +165,13 @@ function Table() {
       slug,
       name: cleanName(name),
       bot: isBotName(name),
-      sub: isBusted(slug) ? "spectateur" : euro(chips.stacks[slug] ?? 0),
+      sub: isBusted(slug) ? (
+        "spectateur"
+      ) : (
+        <ChipBalance flashKey={net !== undefined && net > 0 ? t.round : null} delayMs={CHIP_FLY_MS + 450}>
+          {euro(chips.stacks[slug] ?? 0)}
+        </ChipBalance>
+      ),
       busted: isBusted(slug),
       away: away.includes(slug),
       hands,
@@ -181,28 +211,31 @@ function Table() {
         </span>
       </div>
 
-      <ArcBlackjackTable
-        dealer={{
-          // Carte cachée : dos tant qu'elle n'est pas retournée.
-          cards: Array.from({ length: n }, (_, i): CardCode | null => (i === 1 && !dealerRevealed ? null : dealer.codes[i])),
-          visible: dealer.codes,
-          blackjack: t.dealer.blackjack && dealer.codes.length === 2,
-          line:
-            showResults && dealer.codes.length > 0
-              ? dealerTotal > 21
-                ? "Le croupier saute !"
-                : t.dealer.blackjack
-                  ? "Blackjack du croupier"
-                  : `Le croupier fait ${dealerTotal}`
-              : null,
-        }}
-        left={others.slice(0, nLeft).map(placeOf)}
-        right={others.slice(nLeft).reverse().map(placeOf)}
-        me={seated ? placeOf(mySlug) : null}
-        deadlineTotal={t.stage === "betting" ? BJT_RULES.betMs : t.stage === "insurance" ? BJT_RULES.insuranceMs : BJT_RULES.actionMs}
-        unit="€"
-        croupier={chat ? { look: chat.croupier.look, dealCount: shown, chat } : null}
-      />
+      <div ref={tableRef} className="relative flex flex-col">
+        <ArcBlackjackTable
+          dealer={{
+            // Carte cachée : dos tant qu'elle n'est pas retournée.
+            cards: Array.from({ length: n }, (_, i): CardCode | null => (i === 1 && !dealerRevealed ? null : dealer.codes[i])),
+            visible: dealer.codes,
+            blackjack: t.dealer.blackjack && dealer.codes.length === 2,
+            line:
+              showResults && dealer.codes.length > 0
+                ? dealerTotal > 21
+                  ? "Le croupier saute !"
+                  : t.dealer.blackjack
+                    ? "Blackjack du croupier"
+                    : `Le croupier fait ${dealerTotal}`
+                : null,
+          }}
+          left={others.slice(0, nLeft).map(placeOf)}
+          right={others.slice(nLeft).reverse().map(placeOf)}
+          me={seated ? placeOf(mySlug) : null}
+          deadlineTotal={t.stage === "betting" ? BJT_RULES.betMs : t.stage === "insurance" ? BJT_RULES.insuranceMs : BJT_RULES.actionMs}
+          unit="€"
+          croupier={chat ? { look: chat.croupier.look, dealCount: shown, chat } : null}
+        />
+        {chipLayer}
+      </div>
 
       {!hasActions && (
         <p className="mt-1.5 text-center text-[0.72rem] text-mute">

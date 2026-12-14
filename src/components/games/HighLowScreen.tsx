@@ -58,7 +58,7 @@ export default function HighLowScreen() {
 
       <div className="relative my-6 flex items-center justify-center">
         <div className="pointer-events-none absolute h-56 w-56 rounded-full bg-violet/25 blur-3xl" />
-        <PlayingCardV2 card={h.current} size="xl" flipKey={`${h.turns.length}-${cardKey(h.current)}`} />
+        <PlayingCardV2 card={h.current} size="xl" flip3d flipKey={`${h.turns.length}-${cardKey(h.current)}`} />
       </div>
 
       {last && (

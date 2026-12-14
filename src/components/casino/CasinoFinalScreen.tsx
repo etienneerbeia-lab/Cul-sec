@@ -9,6 +9,7 @@ import { Button } from "../ui/Button";
 import { Waiting } from "../ui/Feedback";
 import { Card, Kicker, Screen, Section } from "../ui/Layout";
 import { cleanName, PlayerRow } from "../ui/Players";
+import { FinalConfetti } from "../anim/FinalConfetti";
 
 const MEDALS = ["🥇", "🥈", "🥉"];
 
@@ -57,6 +58,7 @@ export default function CasinoFinalScreen({
         </>
       }
     >
+      <FinalConfetti />
       <div className="py-2 text-center">
         <Kicker>
           {meta.icon} {meta.label}

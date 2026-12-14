@@ -7,6 +7,10 @@ import { Button } from "../ui/Button";
 import { CountUp, Waiting } from "../ui/Feedback";
 import { Card, Kicker, Screen, Section } from "../ui/Layout";
 import { Avatar, cleanName, PlayerName, PlayerRow } from "../ui/Players";
+import { FinalConfetti, FinalFoam } from "../anim/FinalConfetti";
+
+// Ordre d'arrivée du podium (2e, 1er, 3e à l'écran) : le 3e, puis le 2e, puis le 1er.
+const STEP_DELAYS = [0.7, 1.2, 0.2];
 
 export default function FinalScreen({
   game,
@@ -82,6 +86,8 @@ export default function FinalScreen({
         </>
       }
     >
+      <FinalConfetti />
+      <FinalFoam />
       <div className="py-2 text-center">
         <Kicker>Fin de soirée · {game.round} manche{game.round > 1 ? "s" : ""}</Kicker>
         <h1 className="mt-1 font-display text-[2.4rem] font-extrabold leading-none">Le verdict</h1>
@@ -94,11 +100,18 @@ export default function FinalScreen({
       </Card>
 
       {!solo && (
-        <div className="mt-2 flex items-end justify-center gap-3">
+        <div className="an-final-podium flex items-end justify-center gap-3">
           {[podium[1], podium[0], podium[2]].map((p, i) =>
             p ? (
-              <div key={p.slug} className="animate-rise flex w-[30%] flex-col items-center gap-1.5" style={{ animationDelay: `${0.15 * i}s` }}>
-                <Avatar name={p.name} slug={p.slug} size={i === 1 ? 60 : 48} />
+              <div key={p.slug} className="an-final-step flex w-[30%] flex-col items-center gap-1.5" style={{ animationDelay: `${STEP_DELAYS[i]}s` }}>
+                <div className="relative">
+                  <Avatar name={p.name} slug={p.slug} size={i === 1 ? 60 : 48} />
+                  {i === 1 && (
+                    <span className="an-final-crown" aria-hidden>
+                      👑
+                    </span>
+                  )}
+                </div>
                 <PlayerName name={p.name} me={p.slug === mySlug} />
                 <div
                   className={`flex w-full flex-col items-center justify-start rounded-t-2xl border border-white/10 pt-2 font-display font-extrabold ${

@@ -8,7 +8,12 @@ import { TimerBar } from "../ui/Feedback";
 import { Kicker, Screen } from "../ui/Layout";
 import { Avatar, cleanName, PlayerName, PlayerRow } from "../ui/Players";
 import { GulpList, NextRoundActions, sumGulps } from "../ui/Results";
-import type { ArcheryPoint, ArcheryShotRecord, ArcheryWind, GameState } from "@/lib/game/types";
+import type {
+  ArcheryPoint,
+  ArcheryShotRecord,
+  ArcheryWind,
+  GameState,
+} from "@/lib/game/types";
 import { ARCHERY_ARROWS_PER_TURN } from "@/lib/game/types";
 import {
   ARCHERY_BOARD_HEIGHT,
@@ -23,7 +28,16 @@ import {
 } from "@/lib/archery/physics";
 
 // Couleur d'empennage par joueur (ordre de la table) ; le fût reste neutre.
-const ARROW_COLORS = ["#e0568c", "#3ecf8e", "#f4c95d", "#6fb1f0", "#ff8a3d", "#b07cff", "#5ce1e6", "#f0f0f0"];
+const ARROW_COLORS = [
+  "#e0568c",
+  "#3ecf8e",
+  "#f4c95d",
+  "#6fb1f0",
+  "#ff8a3d",
+  "#b07cff",
+  "#5ce1e6",
+  "#f0f0f0",
+];
 
 // How long (ms) the player has to hold a tap before the charge ring reads
 // full power — releasing sooner fires (or cancels) at whatever fraction it
@@ -34,7 +48,6 @@ const ARCHERY_CHARGE_MS = 1000;
 // tap-and-release never counts as a real attempt.
 const ARCHERY_CANCEL_POWER = 0.08;
 
-
 export default function ArcheryScreen() {
   const { game, mySlug, busy, act } = useGame();
   const ar = game.archery!;
@@ -43,7 +56,8 @@ export default function ArcheryScreen() {
 
   // Rejoue les flèches une à une (pas de rejeu complet au rechargement).
   const [shownCount, setShownCount] = useState(() => ar.shots.length);
-  const pendingShot = shownCount < ar.shots.length ? ar.shots[shownCount] : null;
+  const pendingShot =
+    shownCount < ar.shots.length ? ar.shots[shownCount] : null;
   const resolved = game.phase === "showdown" && !pendingShot;
   const r = resolved ? game.lastResults : undefined;
 
@@ -51,8 +65,14 @@ export default function ArcheryScreen() {
   const displayedWind: ArcheryWind = pendingShot ? pendingShot.wind : ar.wind;
   const progressSlug = pendingShot ? pendingShot.slug : activePlayer.slug;
   const progressName = pendingShot ? pendingShot.name : activePlayer.name;
-  const progressShots = ar.shots.filter((s) => s.slug === progressSlug && (!pendingShot || ar.shots.indexOf(s) <= ar.shots.indexOf(pendingShot)));
-  const displayArrowNumber = pendingShot ? pendingShot.arrowNumber : ar.arrowNumber;
+  const progressShots = ar.shots.filter(
+    (s) =>
+      s.slug === progressSlug &&
+      (!pendingShot || ar.shots.indexOf(s) <= ar.shots.indexOf(pendingShot)),
+  );
+  const displayArrowNumber = pendingShot
+    ? pendingShot.arrowNumber
+    : ar.arrowNumber;
 
   // Flèches déjà plantées, dans l'ordre de tir (la dernière est dessinée
   // par-dessus et mise en avant).
@@ -63,7 +83,9 @@ export default function ArcheryScreen() {
       <Screen actions={<NextRoundActions />}>
         <div className="mb-4 text-center">
           <div className="animate-pop text-5xl">🏹</div>
-          <h2 className="font-display text-2xl font-extrabold">Résultats du tir</h2>
+          <h2 className="font-display text-2xl font-extrabold">
+            Résultats du tir
+          </h2>
         </div>
         <div className="stagger mb-5 flex flex-col gap-2">
           {r.archeryRanking.map((e) => (
@@ -73,12 +95,24 @@ export default function ArcheryScreen() {
               slug={e.slug}
               me={e.slug === mySlug}
               active={e.rank === 1}
-              detail={ar.shots.filter((s) => s.slug === e.slug).map((s) => s.points).join(" + ")}
-              right={<span className="font-display text-xl font-extrabold">{e.totalScore} pts</span>}
+              detail={ar.shots
+                .filter((s) => s.slug === e.slug)
+                .map((s) => s.points)
+                .join(" + ")}
+              right={
+                <span className="font-display text-xl font-extrabold">
+                  {e.totalScore} pts
+                </span>
+              }
             />
           ))}
         </div>
-        <GulpList rows={sumGulps(game, (game.drinks ?? []).map((d) => ({ slug: d.slug, gulps: d.n })))} />
+        <GulpList
+          rows={sumGulps(
+            game,
+            (game.drinks ?? []).map((d) => ({ slug: d.slug, gulps: d.n })),
+          )}
+        />
       </Screen>
     );
   }
@@ -98,7 +132,9 @@ export default function ArcheryScreen() {
             <span
               key={i}
               className={`grid h-8 w-8 place-items-center rounded-full font-display text-sm font-extrabold ${
-                progressShots[i] ? "bg-beer text-[#2a1600]" : "border border-white/20 text-mute"
+                progressShots[i]
+                  ? "bg-beer text-[#2a1600]"
+                  : "border border-white/20 text-mute"
               }`}
             >
               {progressShots[i]?.points ?? "·"}
@@ -109,7 +145,11 @@ export default function ArcheryScreen() {
       <WindBanner wind={displayedWind} />
       <div className="flex min-h-0 flex-1 flex-col justify-center">
         <ArcheryBoard
-          key={pendingShot ? `${pendingShot.slug}:${pendingShot.arrowNumber}` : `turn-${ar.shots.length}`}
+          key={
+            pendingShot
+              ? `${pendingShot.slug}:${pendingShot.arrowNumber}`
+              : `turn-${ar.shots.length}`
+          }
           planted={planted}
           players={game.playersPublic}
           pendingShot={pendingShot}
@@ -124,8 +164,12 @@ export default function ArcheryScreen() {
         />
       </div>
       <div className="cs-actionbar pt-2!">
-        {isMeActive && !pendingShot && <TimerBar deadlineAt={game.timer?.deadlineAt} totalMs={40000} />}
-        <p className={`text-center text-[0.95rem] ${isMeActive && !pendingShot ? "font-semibold" : "text-ink-2"}`}>
+        {isMeActive && !pendingShot && (
+          <TimerBar deadlineAt={game.timer?.deadlineAt} totalMs={40000} />
+        )}
+        <p
+          className={`text-center text-[0.95rem] ${isMeActive && !pendingShot ? "font-semibold" : "text-ink-2"}`}
+        >
           {pendingShot
             ? `${cleanName(pendingShot.name)} décoche…`
             : isMeActive
@@ -142,7 +186,11 @@ function WindBanner({ wind }: { wind: ArcheryWind }) {
   const label = windIntensityLabel(wind.intensity);
   return (
     <div className="archery-wind-banner">
-      <svg viewBox="0 0 24 24" className="archery-wind-icon" style={{ transform: `rotate(${angle}deg)` }}>
+      <svg
+        viewBox="0 0 24 24"
+        className="archery-wind-icon"
+        style={{ transform: `rotate(${angle}deg)` }}
+      >
         <path
           d="M4 12h14M13 6l6 6-6 6"
           stroke="currentColor"
@@ -157,14 +205,21 @@ function WindBanner({ wind }: { wind: ArcheryWind }) {
           Vent {label.toLowerCase()} {ARCHERY_WIND_LABELS[wind.direction]}
         </div>
         <div className="archery-wind-gauge">
-          <div className="archery-wind-gauge-fill" style={{ width: `${wind.intensity * 100}%` }} />
+          <div
+            className="archery-wind-gauge-fill"
+            style={{ width: `${wind.intensity * 100}%` }}
+          />
         </div>
       </div>
     </div>
   );
 }
 
-function toBoardSpace(clientX: number, clientY: number, svg: SVGSVGElement): ArcheryPoint {
+function toBoardSpace(
+  clientX: number,
+  clientY: number,
+  svg: SVGSVGElement,
+): ArcheryPoint {
   const rect = svg.getBoundingClientRect();
   return {
     x: ((clientX - rect.left) / rect.width) * ARCHERY_TARGET_SIZE,
@@ -176,7 +231,7 @@ function toBoardSpace(clientX: number, clientY: number, svg: SVGSVGElement): Arc
 // enough to see the arrow quiver and read its score, not so tight that
 // the neighbouring arrows vanish.
 const ARCHERY_ZOOM_SCALE = 2;
-const ARCHERY_FLIGHT_MS = 600;
+const ARCHERY_FLIGHT_MS = 850;
 const ARCHERY_WOBBLE_MS = 320;
 const ARCHERY_ZOOM_MS = 350;
 const ARCHERY_SCORE_DELAY_MS = 180;
@@ -184,17 +239,27 @@ const ARCHERY_SCORE_FADE_IN_MS = 180;
 const ARCHERY_SCORE_HOLD_MS = 1000;
 const ARCHERY_SCORE_FADE_OUT_MS = 260;
 const ARCHERY_HOLD_AFTER_IMPACT_MS =
-  ARCHERY_SCORE_DELAY_MS + ARCHERY_SCORE_FADE_IN_MS + ARCHERY_SCORE_HOLD_MS + ARCHERY_SCORE_FADE_OUT_MS;
+  ARCHERY_SCORE_DELAY_MS +
+  ARCHERY_SCORE_FADE_IN_MS +
+  ARCHERY_SCORE_HOLD_MS +
+  ARCHERY_SCORE_FADE_OUT_MS;
 // Taille apparente de la flèche au départ du vol : elle part « près de
 // l'œil » et rétrécit jusqu'à sa taille plantée en atteignant la cible.
 const ARCHERY_FLIGHT_START_SCALE = 2.6;
+// Flèche en cloche : elle monte au-dessus de sa trajectoire puis
+// redescend sur l'impact (purement visuel, l'impact ne change pas).
+const ARCHERY_ARC_HEIGHT = 46;
 
 interface CameraState {
   cx: number;
   cy: number;
   scale: number;
 }
-const NEUTRAL_CAMERA: CameraState = { cx: ARCHERY_CENTER.x, cy: ARCHERY_CENTER.y, scale: 1 };
+const NEUTRAL_CAMERA: CameraState = {
+  cx: ARCHERY_CENTER.x,
+  cy: ARCHERY_CENTER.y,
+  scale: 1,
+};
 
 interface FlightState {
   pos: ArcheryPoint;
@@ -234,14 +299,23 @@ function ArcheryBoard({
   // does the same thing without needing to lift the aiming finger.
   const [rawAim, setAim] = useState<ArcheryPoint | null>(null);
   const [sway, setSway] = useState<ArcheryPoint>({ x: 0, y: 0 });
-  const aim = rawAim ? clampToTarget({ x: rawAim.x + sway.x, y: rawAim.y + sway.y }) : null;
+  const aim = rawAim
+    ? clampToTarget({ x: rawAim.x + sway.x, y: rawAim.y + sway.y })
+    : null;
   const [power, setPower] = useState(0);
   const holdingRef = useRef(false);
   const chargeStartRef = useRef(0);
   const chargeRafRef = useRef(0);
 
   const [flight, setFlight] = useState<FlightState | null>(() =>
-    pendingShot ? { pos: pendingShot.path[0], scale: ARCHERY_FLIGHT_START_SCALE, wobble: 0, landed: false } : null
+    pendingShot
+      ? {
+          pos: pendingShot.path[0],
+          scale: ARCHERY_FLIGHT_START_SCALE,
+          wobble: 0,
+          landed: false,
+        }
+      : null,
   );
   const [camera, setCamera] = useState<CameraState>(NEUTRAL_CAMERA);
   const [scoreOpacity, setScoreOpacity] = useState(0);
@@ -272,8 +346,16 @@ function ArcheryBoard({
         // Décélération légère : la flèche « s'enfonce » dans la profondeur.
         const depth = 1 - Math.pow(1 - t, 1.6);
         setFlight({
-          pos: { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k },
-          scale: ARCHERY_FLIGHT_START_SCALE + (1 - ARCHERY_FLIGHT_START_SCALE) * depth,
+          pos: {
+            x: a.x + (b.x - a.x) * k,
+            y:
+              a.y +
+              (b.y - a.y) * k -
+              ARCHERY_ARC_HEIGHT * Math.sin(Math.PI * t),
+          },
+          scale:
+            ARCHERY_FLIGHT_START_SCALE +
+            (1 - ARCHERY_FLIGHT_START_SCALE) * depth,
           wobble: 0,
           landed: false,
         });
@@ -286,8 +368,10 @@ function ArcheryBoard({
         haptic("impact");
         onImpact?.(pendingShot!.points);
       }
-      const w = sinceImpact < ARCHERY_WOBBLE_MS ? sinceImpact / ARCHERY_WOBBLE_MS : 1;
-      const wobble = w < 1 ? 7 * Math.exp(-4 * w) * Math.sin(w * Math.PI * 7) : 0;
+      const w =
+        sinceImpact < ARCHERY_WOBBLE_MS ? sinceImpact / ARCHERY_WOBBLE_MS : 1;
+      const wobble =
+        w < 1 ? 7 * Math.exp(-4 * w) * Math.sin(w * Math.PI * 7) : 0;
       setFlight({ pos: impact, scale: 1, wobble, landed: true });
 
       const zt = Math.min(1, sinceImpact / ARCHERY_ZOOM_MS);
@@ -301,10 +385,20 @@ function ArcheryBoard({
       let opacity = 0;
       const s = sinceImpact - ARCHERY_SCORE_DELAY_MS;
       if (s >= 0) {
-        if (s < ARCHERY_SCORE_FADE_IN_MS) opacity = s / ARCHERY_SCORE_FADE_IN_MS;
-        else if (s < ARCHERY_SCORE_FADE_IN_MS + ARCHERY_SCORE_HOLD_MS) opacity = 1;
-        else if (s < ARCHERY_SCORE_FADE_IN_MS + ARCHERY_SCORE_HOLD_MS + ARCHERY_SCORE_FADE_OUT_MS) {
-          opacity = 1 - (s - ARCHERY_SCORE_FADE_IN_MS - ARCHERY_SCORE_HOLD_MS) / ARCHERY_SCORE_FADE_OUT_MS;
+        if (s < ARCHERY_SCORE_FADE_IN_MS)
+          opacity = s / ARCHERY_SCORE_FADE_IN_MS;
+        else if (s < ARCHERY_SCORE_FADE_IN_MS + ARCHERY_SCORE_HOLD_MS)
+          opacity = 1;
+        else if (
+          s <
+          ARCHERY_SCORE_FADE_IN_MS +
+            ARCHERY_SCORE_HOLD_MS +
+            ARCHERY_SCORE_FADE_OUT_MS
+        ) {
+          opacity =
+            1 -
+            (s - ARCHERY_SCORE_FADE_IN_MS - ARCHERY_SCORE_HOLD_MS) /
+              ARCHERY_SCORE_FADE_OUT_MS;
         }
       }
       setScoreOpacity(opacity);
@@ -331,15 +425,23 @@ function ArcheryBoard({
     setPower(Math.min(1, elapsed / ARCHERY_CHARGE_MS));
     // Le bras tremble en tenant l'arc bandé, de plus en plus avec la fatigue.
     const t = elapsed / 1000;
-    const amp = 3 + 9 * Math.max(0, (elapsed - ARCHERY_CHARGE_MS) / 2500) + 2 * Math.min(1, elapsed / ARCHERY_CHARGE_MS);
-    setSway({ x: Math.sin(t * 2.3) * amp + Math.sin(t * 5.1) * amp * 0.3, y: Math.cos(t * 1.9) * amp * 0.8 });
+    const amp =
+      3 +
+      9 * Math.max(0, (elapsed - ARCHERY_CHARGE_MS) / 2500) +
+      2 * Math.min(1, elapsed / ARCHERY_CHARGE_MS);
+    setSway({
+      x: Math.sin(t * 2.3) * amp + Math.sin(t * 5.1) * amp * 0.3,
+      y: Math.cos(t * 1.9) * amp * 0.8,
+    });
     chargeRafRef.current = requestAnimationFrame(chargeTick);
   }
 
   function handlePointerDown(e: React.PointerEvent<SVGSVGElement>) {
     if (!interactive || busy) return;
     (e.target as Element).setPointerCapture(e.pointerId);
-    const p = clampToTarget(toBoardSpace(e.clientX, e.clientY, svgRef.current!));
+    const p = clampToTarget(
+      toBoardSpace(e.clientX, e.clientY, svgRef.current!),
+    );
     setAim(p);
     setSway({ x: 0, y: 0 });
     setPower(0);
@@ -383,16 +485,23 @@ function ArcheryBoard({
   };
   // Toutes les flèches visibles, dans l'ordre de tir. Celle en vol (ou
   // plantée à l'instant) est la plus récente ; sinon, la dernière plantée.
-  const arrows: { shot: ArcheryShotRecord; flight?: FlightState }[] = planted.map((shot) => ({ shot }));
+  const arrows: { shot: ArcheryShotRecord; flight?: FlightState }[] =
+    planted.map((shot) => ({ shot }));
   if (pendingShot && flight) arrows.push({ shot: pendingShot, flight });
-  const latestKey = arrows.length ? shotKey(arrows[arrows.length - 1].shot) : null;
+  const latestKey = arrows.length
+    ? shotKey(arrows[arrows.length - 1].shot)
+    : null;
 
   const scoreSide = pendingShot && pendingShot.impact.x < 60 ? 1 : -1;
 
   return (
     <div className="archery-board-wrap">
       {aim && (
-        <button className="archery-cancel-btn" onClick={handleCancel} type="button">
+        <button
+          className="archery-cancel-btn"
+          onClick={handleCancel}
+          type="button"
+        >
           Annuler
         </button>
       )}
@@ -408,7 +517,13 @@ function ArcheryBoard({
         onPointerCancel={handlePointerUp}
       >
         <defs>
-          <filter id="arrow-shadow-blur" x="-50%" y="-50%" width="200%" height="200%">
+          <filter
+            id="arrow-shadow-blur"
+            x="-50%"
+            y="-50%"
+            width="200%"
+            height="200%"
+          >
             <feGaussianBlur stdDeviation="1.4" />
           </filter>
           <radialGradient id="arrow-hole" cx="50%" cy="45%" r="50%">
@@ -422,41 +537,75 @@ function ArcheryBoard({
             <stop offset="100%" stopColor="#9c7446" />
           </linearGradient>
         </defs>
-        <rect x={0} y={0} width={ARCHERY_TARGET_SIZE} height={ARCHERY_BOARD_HEIGHT} className="archery-backdrop" />
-        {ARCHERY_RINGS.map((ring) => (
-          <circle
-            key={ring.r}
-            cx={ARCHERY_CENTER.x}
-            cy={ARCHERY_CENTER.y}
-            r={ring.r}
-            className={`archery-ring archery-ring-${ring.cls}`}
-          />
-        ))}
-        <circle cx={ARCHERY_LAUNCH_POINT.x} cy={ARCHERY_LAUNCH_POINT.y} r={6} className="archery-archer" />
-
-        {/* Couche 1 : trous et ombres portées, sous tous les fûts, pour
-            qu'aucune flèche voisine ne masque un point d'impact. */}
-        {arrows.map(({ shot, flight: f }) =>
-          !f || f.landed ? (
-            <ArrowGround key={`g-${shotKey(shot)}`} pos={shot.impact} angle={arrowAngle(shot)} dim={shotKey(shot) !== latestKey} />
-          ) : null
-        )}
-        {/* Couche 2 : les flèches elles-mêmes, la plus récente au-dessus. */}
-        {arrows.map(({ shot, flight: f }) => {
-          const key = shotKey(shot);
-          return (
-            <ArrowBody
-              key={key}
-              pos={f ? f.pos : shot.impact}
-              angle={arrowAngle(shot)}
-              color={colorOf(shot.slug)}
-              scale={f ? f.scale : 1}
-              wobble={f ? f.wobble : 0}
-              inFlight={!!f && !f.landed}
-              state={key === latestKey ? "latest" : "old"}
+        <rect
+          x={0}
+          y={0}
+          width={ARCHERY_TARGET_SIZE}
+          height={ARCHERY_BOARD_HEIGHT}
+          className="archery-backdrop"
+        />
+        <circle
+          cx={ARCHERY_LAUNCH_POINT.x}
+          cy={ARCHERY_LAUNCH_POINT.y}
+          r={6}
+          className="archery-archer"
+        />
+        {/* Cible + flèches plantées : vibrent ensemble à l'impact. */}
+        <g
+          className="an-arrow-target"
+          data-hit={flight?.landed || undefined}
+          style={{
+            transformOrigin: `${ARCHERY_CENTER.x}px ${ARCHERY_CENTER.y}px`,
+          }}
+        >
+          {ARCHERY_RINGS.map((ring) => (
+            <circle
+              key={ring.r}
+              cx={ARCHERY_CENTER.x}
+              cy={ARCHERY_CENTER.y}
+              r={ring.r}
+              className={`archery-ring archery-ring-${ring.cls}`}
             />
-          );
-        })}
+          ))}
+
+          {/* Couche 1 : trous et ombres portées, sous tous les fûts, pour
+            qu'aucune flèche voisine ne masque un point d'impact. */}
+          {arrows.map(({ shot, flight: f }) =>
+            !f || f.landed ? (
+              <ArrowGround
+                key={`g-${shotKey(shot)}`}
+                pos={shot.impact}
+                angle={arrowAngle(shot)}
+                dim={shotKey(shot) !== latestKey}
+              />
+            ) : null,
+          )}
+            {/* Couche 2 : les flèches elles-mêmes, la plus récente au-dessus. */}
+          {arrows.map(({ shot, flight: f }) => {
+            const key = shotKey(shot);
+            return (
+              <ArrowBody
+                key={key}
+                pos={f ? f.pos : shot.impact}
+                angle={arrowAngle(shot)}
+                color={colorOf(shot.slug)}
+                scale={f ? f.scale : 1}
+                wobble={f ? f.wobble : 0}
+                inFlight={!!f && !f.landed}
+                state={key === latestKey ? "latest" : "old"}
+              />
+            );
+          })}
+          {/* Onde de choc partant du point d'impact. */}
+          {pendingShot && flight?.landed && (
+            <circle
+              cx={pendingShot.impact.x}
+              cy={pendingShot.impact.y}
+              r={5}
+              className="an-arrow-shock"
+            />
+          )}
+        </g>
 
         {pendingShot && scoreOpacity > 0 && (
           <g
@@ -464,15 +613,31 @@ function ArcheryBoard({
             className="archery-score-pop"
             style={{ opacity: scoreOpacity }}
           >
-            <rect x={scoreSide > 0 ? 0 : -24} y={-1} width={24} height={15} rx={7.5} className="archery-score-pill" />
-            <text x={scoreSide > 0 ? 12 : -12} y={7} textAnchor="middle" dominantBaseline="central" className="archery-score-text">
+            <rect
+              x={scoreSide > 0 ? 0 : -24}
+              y={-1}
+              width={24}
+              height={15}
+              rx={7.5}
+              className="archery-score-pill"
+            />
+            <text
+              x={scoreSide > 0 ? 12 : -12}
+              y={7}
+              textAnchor="middle"
+              dominantBaseline="central"
+              className="archery-score-text"
+            >
               {pendingShot.points > 0 ? `+${pendingShot.points}` : "0"}
             </text>
           </g>
         )}
 
         {aim && (
-          <g transform={`translate(${aim.x} ${aim.y})`} className="archery-reticle">
+          <g
+            transform={`translate(${aim.x} ${aim.y})`}
+            className="archery-reticle"
+          >
             <circle r={18} className="archery-reticle-track" />
             <circle
               r={18}
@@ -480,11 +645,26 @@ function ArcheryBoard({
               strokeDasharray={chargeCircumference}
               strokeDashoffset={chargeCircumference * (1 - power)}
             />
-            <line x1={-14} y1={0} x2={14} y2={0} className="archery-reticle-cross" />
-            <line x1={0} y1={-14} x2={0} y2={14} className="archery-reticle-cross" />
+            <line
+              x1={-14}
+              y1={0}
+              x2={14}
+              y2={0}
+              className="archery-reticle-cross"
+            />
+            <line
+              x1={0}
+              y1={-14}
+              x2={0}
+              y2={14}
+              className="archery-reticle-cross"
+            />
           </g>
         )}
       </svg>
+      {pendingShot?.points === 10 && flight?.landed && (
+        <div className="an-arrow-ten font-display font-extrabold">10 !</div>
+      )}
     </div>
   );
 }
@@ -510,15 +690,32 @@ function arrowAngle(s: ArcheryShotRecord): number {
 const SHAFT_LEN = 34;
 const VANE_LEN = 12;
 
-function ArrowGround({ pos, angle, dim }: { pos: ArcheryPoint; angle: number; dim: boolean }) {
+function ArrowGround({
+  pos,
+  angle,
+  dim,
+}: {
+  pos: ArcheryPoint;
+  angle: number;
+  dim: boolean;
+}) {
   // Lumière en haut à gauche : l'ombre du fût part de l'impact vers le
   // bas à droite, plus courte que la flèche, et s'élargit en s'éloignant.
   const shadowAngle = angle + 62;
   return (
     <g transform={`translate(${pos.x} ${pos.y})`} opacity={dim ? 0.75 : 1}>
       <g transform={`rotate(${shadowAngle})`} filter="url(#arrow-shadow-blur)">
-        <path d={`M0,-0.8 L${SHAFT_LEN * 0.78},-2.4 L${SHAFT_LEN * 0.78},2.4 L0,0.8 Z`} fill="rgba(0,0,0,0.32)" />
-        <ellipse cx={SHAFT_LEN * 0.72} cy={0} rx={VANE_LEN * 0.5} ry={4.2} fill="rgba(0,0,0,0.22)" />
+        <path
+          d={`M0,-0.8 L${SHAFT_LEN * 0.78},-2.4 L${SHAFT_LEN * 0.78},2.4 L0,0.8 Z`}
+          fill="rgba(0,0,0,0.32)"
+        />
+        <ellipse
+          cx={SHAFT_LEN * 0.72}
+          cy={0}
+          rx={VANE_LEN * 0.5}
+          ry={4.2}
+          fill="rgba(0,0,0,0.22)"
+        />
       </g>
       <circle r={4.2} fill="url(#arrow-hole)" />
       <ellipse rx={2} ry={1.7} fill="#0b0706" />
@@ -551,7 +748,14 @@ function ArrowBody({
       className={`archery-arrow archery-arrow-${state}${inFlight ? " archery-arrow-flight" : ""}`}
     >
       {/* Pointe qui dépasse encore un peu, en vol seulement. */}
-      {inFlight && <path d="M0,0 L-4.5,-1.6 L-4.5,1.6 Z" fill="#9aa3ad" stroke="#3a3f45" strokeWidth={0.4} />}
+      {inFlight && (
+        <path
+          d="M0,0 L-4.5,-1.6 L-4.5,1.6 Z"
+          fill="#9aa3ad"
+          stroke="#3a3f45"
+          strokeWidth={0.4}
+        />
+      )}
       {/* Fût : s'épaissit vers l'encoche (plus proche de l'œil). */}
       <path
         d={`M0,-0.75 L${L},-1.35 L${L},1.35 L0,0.75 Z`}
@@ -587,9 +791,24 @@ function ArrowBody({
         fill="rgba(0,0,0,0.28)"
       />
       {/* Reflet sur la plume du dessus. */}
-      <path d={`M${vx + 2},-1.8 C${vx + 5},-3.6 ${vx + 8},-5.4 ${vx + VANE_LEN - 1.5},-5.8`} stroke="rgba(255,255,255,0.55)" strokeWidth={0.5} fill="none" strokeLinecap="round" />
+      <path
+        d={`M${vx + 2},-1.8 C${vx + 5},-3.6 ${vx + 8},-5.4 ${vx + VANE_LEN - 1.5},-5.8`}
+        stroke="rgba(255,255,255,0.55)"
+        strokeWidth={0.5}
+        fill="none"
+        strokeLinecap="round"
+      />
       {/* Encoche. */}
-      <rect x={L - 0.2} y={-1.7} width={2.6} height={3.4} rx={0.8} fill="#f4efe6" stroke="rgba(0,0,0,0.5)" strokeWidth={0.4} />
+      <rect
+        x={L - 0.2}
+        y={-1.7}
+        width={2.6}
+        height={3.4}
+        rx={0.8}
+        fill="#f4efe6"
+        stroke="rgba(0,0,0,0.5)"
+        strokeWidth={0.4}
+      />
     </g>
   );
 }

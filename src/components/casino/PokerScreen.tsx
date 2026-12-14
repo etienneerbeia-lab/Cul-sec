@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { fromCodes } from "@/lib/casino/cards";
 import { formatChips } from "@/lib/chips/format";
 import { serverNow } from "@/lib/clock";
@@ -12,6 +12,7 @@ import { legalFor } from "@/lib/poker/engine";
 import { potRaiseTo } from "@/lib/poker/format";
 import type { PokerLogEntry, PokerState } from "@/lib/poker/types";
 import type { GameState } from "@/lib/game/types";
+import { ChipBalance, CHIP_FLY_MS, seatSel, useChipFlights, type ChipPoint } from "../anim/ChipFlights";
 import { useGame } from "../GameContext";
 import { Button } from "../ui/Button";
 import { Kicker, Screen } from "../ui/Layout";
@@ -79,6 +80,42 @@ export default function PokerScreen() {
     playSound("tap");
   }, [turnKey]);
 
+  // Jetons : mise → pot, puis pot → gagnant(s) en fin de main.
+  const { ref: tableRef, fly, point, layer: chipLayer } = useChipFlights();
+  const won = useMemo(() => winnings(result), [result]);
+  const potAt = useRef<ChipPoint | null>(null);
+  const prev = useRef<{ hand: number; committed: Record<string, number>; over: boolean } | null>(null);
+  useEffect(() => {
+    const before = prev.current;
+    prev.current = { hand: p.handNo, committed: chips.committed, over: handOver };
+    if (!before) return; // rien au premier rendu
+    const same = before.hand === p.handNo;
+    const ending = handOver && !(same && before.over);
+    const at = (s: string) => [seatSel(s, ".pv-avatar"), seatSel(s)];
+    // Fin de main : le registre est soldé, la mise totale de chacun se
+    // déduit du résultat (parts gagnées − gain net).
+    const total: Record<string, number> = ending
+      ? Object.fromEntries(Object.entries(result?.net ?? {}).map(([s, n]) => [s, (won[s] ?? 0) - n]))
+      : chips.committed;
+    let bets = 0;
+    if (!(handOver && !ending)) {
+      for (const [s, n] of Object.entries(total)) {
+        const d = n - (same && !before.over ? (before.committed[s] ?? 0) : 0);
+        if (d > 0 && fly(at(s), ending ? (potAt.current ?? "[data-board]") : ["[data-pot]", "[data-board]"], d)) bets++;
+      }
+    }
+    if (ending) {
+      const from = potAt.current ?? "[data-board]";
+      const start = bets ? CHIP_FLY_MS : 120;
+      Object.entries(won).forEach(([s, n], i) => fly(from, at(s), n, { delay: start + i * 140, plus: `+${formatChips(n)}` }));
+    }
+  }, [p.handNo, handOver, chips.committed, result, won, fly]);
+  // Dernière position connue du pot (il disparaît en fin de main).
+  useEffect(() => {
+    const q = point("[data-pot]");
+    if (q) potAt.current = q;
+  });
+
   // Main gagnante du pot principal : ses cartes sont mises en avant.
   const highlight = useMemo(() => {
     if (!result || result.uncontested) return null;
@@ -121,7 +158,13 @@ export default function PokerScreen() {
       slug,
       name: cleanName(name),
       bot: isBotName(name),
-      line2: out ? <span className="pv-busted">Éliminé</span> : formatChips(chips.stacks[slug] ?? 0),
+      line2: out ? (
+        <span className="pv-busted">Éliminé</span>
+      ) : (
+        <ChipBalance flashKey={handOver && won[slug] ? p.handNo : null} delayMs={CHIP_FLY_MS + 400}>
+          {formatChips(chips.stacks[slug] ?? 0)}
+        </ChipBalance>
+      ),
       out: out || folded || !inHand,
       holding: inHand && !folded && !hole,
       faces: inHand && !folded && hole ? hole : undefined,
@@ -141,29 +184,39 @@ export default function PokerScreen() {
       actions={myTurn || busted ? <ActionBar game={game} p={p} myTurn={myTurn} seated={seated} busted={busted} busy={busy} act={act} pot={pot} /> : undefined}
     >
       <LevelBar game={game} p={p} />
-      <NeonPokerTable
-        seats={seats}
-        me={
-          seated
-            ? {
-                ...seats[0],
-                hole: busted ? undefined : myHole,
-                label: folded ? "Couché" : myHandLabel,
-                folded,
-                out: folded || busted,
-                deadline: myTurn ? deadline : null,
-              }
-            : null
-        }
-        board={p.board}
-        highlight={highlight}
-        pot={!handOver ? { amount: result ? result.pots.reduce((a, x) => a + x.amount, 0) : pot, kind: "chips" } : null}
-        winnerLine={winnerLine}
-        deadlineTotal={ACTION_MS}
-        spectator={<p className="mt-8 text-center text-xs text-mute">Table complète : tu regardes la partie.</p>}
-      />
+      <div ref={tableRef} className="relative">
+        <NeonPokerTable
+          seats={seats}
+          me={
+            seated
+              ? {
+                  ...seats[0],
+                  hole: busted ? undefined : myHole,
+                  label: folded ? "Couché" : myHandLabel,
+                  folded,
+                  out: folded || busted,
+                  deadline: myTurn ? deadline : null,
+                }
+              : null
+          }
+          board={p.board}
+          highlight={highlight}
+          pot={!handOver ? { amount: result ? result.pots.reduce((a, x) => a + x.amount, 0) : pot, kind: "chips" } : null}
+          winnerLine={winnerLine}
+          deadlineTotal={ACTION_MS}
+          spectator={<p className="mt-8 text-center text-xs text-mute">Table complète : tu regardes la partie.</p>}
+        />
+        {chipLayer}
+      </div>
     </Screen>
   );
+}
+
+// Jetons ramassés par chaque gagnant (somme de ses parts de pots).
+function winnings(result: PokerState["result"]): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const pot of result?.pots ?? []) for (const [s, n] of Object.entries(pot.shares)) if (n > 0) out[s] = (out[s] ?? 0) + n;
+  return out;
 }
 
 // ---- Niveau de blindes et compte à rebours ----

@@ -1,0 +1,159 @@
+/* Animations : drink — « Tu bois ! » plein écran (~3,5 s) */
+.an-drink {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  pointer-events: none;
+  animation: an-drink-life 3.4s 0.1s both;
+}
+.an-drink-bg {
+  position: absolute;
+  inset: 0;
+  background: rgba(11, 6, 20, 0.78);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+/* Flash rouge sur les bords */
+.an-drink-vign {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 90px 28px rgba(255, 84, 104, 0.9);
+  animation: an-drink-vign 1.2s 0.15s both;
+}
+.an-drink-body {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 4dvh, 32px);
+  padding: 0 16px;
+  text-align: center;
+}
+/* Deux couches : l'une gonfle, l'autre tremble (sinon le shake écrase le pop) */
+.an-drink-pop {
+  animation: an-drink-pop 0.5s 0.25s var(--ease-spring) both;
+}
+.an-drink-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(3rem, 15vw, 4.4rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--color-danger);
+  text-shadow: 0 0 28px rgba(255, 84, 104, 0.6);
+  animation: an-drink-shake 0.45s 0.75s both;
+}
+.an-drink-glass {
+  position: relative;
+  width: clamp(96px, 28vw, 120px);
+  height: clamp(132px, 22dvh, 168px);
+  border: 4px solid rgba(255, 255, 255, 0.78);
+  border-top: 0;
+  border-radius: 0 0 22px 22px;
+  overflow: hidden;
+  animation: an-drink-fade 0.3s 0.35s both;
+}
+.an-drink-beer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 88%;
+  background: linear-gradient(#ffd76a, #e8a21c);
+  animation: an-drink-empty 1.5s 0.9s ease-in forwards;
+}
+/* Mousse */
+.an-drink-beer::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -9px;
+  height: 16px;
+  border-radius: 9px;
+  background: #fff8e6;
+}
+.an-drink-n {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.5rem;
+  color: var(--color-ink);
+  animation: an-drink-fade 0.3s 0.55s both;
+}
+
+@keyframes an-drink-life {
+  0% {
+    opacity: 0;
+  }
+  8%,
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes an-drink-vign {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  45% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.35;
+  }
+}
+@keyframes an-drink-pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes an-drink-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-8px);
+  }
+  40%,
+  80% {
+    transform: translateX(8px);
+  }
+}
+@keyframes an-drink-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes an-drink-empty {
+  to {
+    height: 0;
+  }
+}
+
+/* Mouvement réduit : pas de plein écran, le toast suffit */
+@media (prefers-reduced-motion: reduce) {
+  .an-drink {
+    display: none;
+  }
+}

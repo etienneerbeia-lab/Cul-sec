@@ -17,6 +17,8 @@ import { PlayerRow } from "./ui/Players";
 import HomeScreen from "./screens/HomeScreen";
 import LobbyScreen from "./screens/LobbyScreen";
 import GameRouter from "./GameRouter";
+import DrinkOverlay from "./anim/DrinkOverlay";
+import RoundWipe from "./anim/RoundWipe";
 import { casinoGameById } from "@/lib/casino/catalog";
 import { formatChips } from "@/lib/chips/format";
 
@@ -211,7 +213,8 @@ export default function GameApp() {
   const myGulps = me?.gulpsTotal ?? 0;
   // Univers Chill : jamais de gorgées (ni compteur, ni « Tu bois »).
   const casino = game?.universe === "casino";
-  const drinkToast = useDrinkToast(game, myGulps, !!me && !casino);
+  const { toast: drinkToast, burst: drinkBurst } = useDrinkToast(game, myGulps, !!me && !casino);
+  const wipeOn = useRoundWipe(game);
 
   const openMenu = useCallback(() => setMenuOpen(true), []);
   const ctx: GameCtx | null = useMemo(
@@ -256,7 +259,9 @@ export default function GameApp() {
   const myStack = casino && game?.chips ? (game.chips.stacks[mySlug] ?? null) : null;
 
   return (
-    <div id="app" style={{ paddingTop: "calc(var(--safe-top) + 8px)" }}>
+    <div id="app" className={wipeOn ? "an-trans-on" : undefined} style={{ paddingTop: "calc(var(--safe-top) + 8px)" }}>
+      {wipeOn && <RoundWipe key={game!.round} />}
+      {drinkBurst && <DrinkOverlay key={drinkBurst.id} n={drinkBurst.n} />}
       <header className="flex shrink-0 items-center gap-3 pb-3">
         {inGame && phase !== "final" && cg ? (
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -527,8 +532,10 @@ export default function GameApp() {
 }
 
 // Affiche « Tu bois N gorgées » (avec vibration) quand mon total augmente.
+// `burst` dure plus longtemps que le toast : c'est l'animation plein écran.
 function useDrinkToast(game: GameState | null, myGulps: number, seated: boolean) {
   const [toast, setToast] = useState<{ n: number; id: number } | null>(null);
+  const [burst, setBurst] = useState<{ n: number; id: number } | null>(null);
   const last = useRef<number | null>(null);
   const active = !!game && game.phase !== "lobby" && seated;
   useEffect(() => {
@@ -542,14 +549,34 @@ function useDrinkToast(game: GameState | null, myGulps: number, seated: boolean)
     haptic("drink");
     playSound("drink");
     const id = Date.now();
-    const show = setTimeout(() => setToast({ n: myGulps - prev, id }), 0);
+    const show = setTimeout(() => {
+      setToast({ n: myGulps - prev, id });
+      setBurst({ n: myGulps - prev, id });
+    }, 0);
     const hide = setTimeout(() => setToast((t) => (t?.id === id ? null : t)), 2800);
+    const hideBurst = setTimeout(() => setBurst((b) => (b?.id === id ? null : b)), 3600);
     return () => {
       clearTimeout(show);
       clearTimeout(hide);
+      clearTimeout(hideBurst);
     };
   }, [myGulps, active]);
-  return toast;
+  return { toast, burst };
+}
+
+// Vrai pendant la manche qui vient de commencer sous nos yeux (Soirée) :
+// joue le balayage néon. Pas au lancement depuis le salon ni au
+// rechargement de la page, seulement d'une manche à la suivante.
+function useRoundWipe(game: GameState | null) {
+  const round =
+    game && game.universe !== "casino" && game.phase !== "lobby" && game.phase !== "final" ? game.round : null;
+  const [seen, setSeen] = useState(round);
+  const [wipeRound, setWipeRound] = useState<number | null>(null);
+  if (round !== seen) {
+    setSeen(round);
+    if (seen !== null && round !== null && round > seen) setWipeRound(round);
+  }
+  return round !== null && wipeRound === round;
 }
 
 function SoundToggle() {

@@ -1,0 +1,247 @@
+/* Animations : dice-archery */
+
+/* ------------------------------------------------------------------ */
+/* #6 — 421 : dés en vrais cubes 3D qui tombent, rebondissent et roulent */
+/* ------------------------------------------------------------------ */
+.an-dice-slot {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  transition: transform 0.35s var(--ease-spring);
+}
+/* Dé gardé : soulevé, contour néon. */
+.an-dice-slot[data-held] {
+  transform: translateY(calc(var(--s) * -0.16));
+}
+.an-dice-slot::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: calc(var(--s) * 0.26);
+  border: 2px solid var(--color-neon);
+  box-shadow:
+    0 0 16px var(--color-neon),
+    inset 0 0 10px rgba(255, 61, 139, 0.45);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-out);
+  pointer-events: none;
+}
+.an-dice-slot[data-held]::after {
+  opacity: 1;
+}
+
+.an-dice-stage,
+.an-dice-drop,
+.an-dice-cube {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.an-dice-drop {
+  perspective: calc(var(--s) * 9);
+}
+.an-dice-cube {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+}
+/* Ombre au sol : se resserre quand le dé est en l'air. */
+.an-dice-shadow {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -9%;
+  height: 16%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent);
+}
+
+.an-dice-roll .an-dice-drop {
+  animation: an-dice-bounce var(--d) ease-out var(--delay) both;
+}
+.an-dice-roll .an-dice-cube {
+  animation: an-dice-tumble var(--d) var(--ease-out) var(--delay) both;
+}
+.an-dice-roll .an-dice-shadow {
+  animation: an-dice-shadow var(--d) ease-out var(--delay) both;
+}
+
+.an-dice-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  padding: 13%;
+  border-radius: 20%;
+  background: #fff8ef;
+  box-shadow:
+    inset 0 0 0 2px #e8d9c8,
+    inset 0 -3px 0 rgba(0, 0, 0, 0.08);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+/* Vignette plate (classement) : même face, avec un peu de relief. */
+.an-dice-slot > .an-dice-face {
+  box-shadow:
+    inset 0 0 0 1px #e8d9c8,
+    inset 0 -2px 0 rgba(0, 0, 0, 0.12);
+}
+.an-dice-face > span {
+  width: 72%;
+  aspect-ratio: 1;
+  place-self: center;
+  border-radius: 50%;
+}
+.an-dice-face > span[data-on] {
+  background: #1b1032;
+}
+.an-dice-face[data-red] > span[data-on] {
+  background: #e0244d;
+}
+
+@keyframes an-dice-bounce {
+  0% {
+    transform: translateY(calc(var(--s) * -1.9));
+  }
+  40% {
+    transform: translateY(0);
+  }
+  55% {
+    transform: translateY(calc(var(--s) * -0.34));
+  }
+  70% {
+    transform: translateY(0);
+  }
+  82% {
+    transform: translateY(calc(var(--s) * -0.1));
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+@keyframes an-dice-tumble {
+  from {
+    transform: rotateX(calc(var(--rx) + 900deg))
+      rotateY(calc(var(--ry) + 720deg));
+  }
+  to {
+    transform: rotateX(var(--rx)) rotateY(var(--ry));
+  }
+}
+@keyframes an-dice-shadow {
+  0% {
+    transform: scale(0.3);
+    opacity: 0.2;
+  }
+  40%,
+  70%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  55% {
+    transform: scale(0.75);
+    opacity: 0.7;
+  }
+}
+
+/* « 4 · 2 · 1 ! » doré */
+.an-dice-421 {
+  color: var(--color-beer);
+  text-shadow:
+    0 0 18px rgba(255, 201, 77, 0.75),
+    0 2px 0 rgba(0, 0, 0, 0.35);
+  animation: an-dice-pop 0.55s var(--ease-spring) both;
+}
+@keyframes an-dice-pop {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* #7 — Tir à l'arc : cible qui vibre, onde de choc, « 10 ! »           */
+/* ------------------------------------------------------------------ */
+.an-arrow-target {
+  transform-box: view-box;
+}
+.an-arrow-target[data-hit] {
+  animation: an-arrow-wobble 0.6s ease-out both;
+}
+@keyframes an-arrow-wobble {
+  0% {
+    transform: none;
+  }
+  20% {
+    transform: scale(0.95) rotate(-2.5deg);
+  }
+  45% {
+    transform: scale(1.02) rotate(1.6deg);
+  }
+  70% {
+    transform: rotate(-0.8deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.an-arrow-shock {
+  fill: none;
+  stroke: var(--color-beer);
+  stroke-width: 1.6;
+  transform-box: fill-box;
+  transform-origin: center;
+  pointer-events: none;
+  animation: an-arrow-shock 0.7s ease-out both;
+}
+@keyframes an-arrow-shock {
+  from {
+    transform: scale(0.5);
+    opacity: 1;
+  }
+  to {
+    transform: scale(6);
+    opacity: 0;
+  }
+}
+
+.an-arrow-ten {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 38%;
+  text-align: center;
+  pointer-events: none;
+  font-size: 2.6rem;
+  color: var(--color-beer);
+  text-shadow:
+    0 0 18px rgba(255, 201, 77, 0.8),
+    0 2px 0 rgba(0, 0, 0, 0.4);
+  animation: an-arrow-ten 1.4s 0.1s ease-out both;
+}
+@keyframes an-arrow-ten {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  40% {
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-50px);
+  }
+}
