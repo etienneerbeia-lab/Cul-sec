@@ -10,6 +10,7 @@ import { Card, Kicker, Screen } from "../ui/Layout";
 import { Avatar, cleanName, PlayerRow } from "../ui/Players";
 import { GulpList, NextRoundActions, sumGulps } from "../ui/Results";
 import UndercoverReveal from "../anim/UndercoverReveal";
+import { PictoShush, PictoTarget } from "../neon/Pictos";
 
 const OUTCOME: Record<string, string> = {
   caught_direct: "Imposteur démasqué !",
@@ -99,7 +100,7 @@ export default function UndercoverScreen() {
     >
       <Kicker>Ton mot secret {shown ? "· touche pour cacher" : "· touche pour voir"}</Kicker>
       <div className={`mt-1 font-display text-3xl font-extrabold transition ${shown ? "" : "blur-md select-none"}`}>
-        {myUndercoverWord ?? "Tu es Mister White 🤫"}
+        {myUndercoverWord ?? "Tu es Mister White"}
       </div>
       {shown && !myUndercoverWord && <div className="mt-1 text-sm text-ink-2">Pas de mot : écoute les autres et bluffe !</div>}
     </button>
@@ -168,7 +169,7 @@ export default function UndercoverScreen() {
           <div className="mt-3 flex flex-col gap-2">
             <Kicker className="px-1">Qui est l&apos;imposteur ?</Kicker>
             {pool.map((s) => (
-              <PlayerRow key={s} name={name(s)} slug={s} disabled={busy} onClick={() => act({ type: "ucVote", targetSlug: s })} right={<span>🎯</span>} />
+              <PlayerRow key={s} name={name(s)} slug={s} disabled={busy} onClick={() => act({ type: "ucVote", targetSlug: s })} right={<PictoTarget className="text-xl text-danger" />} />
             ))}
           </div>
         )}
@@ -187,7 +188,9 @@ export default function UndercoverScreen() {
     const iAmMw = myUndercoverWord === null && !eliminated;
     body = (
       <Card className="an-uc-guess mt-4 text-center">
-        <div className="text-4xl">🤫</div>
+        <div className="nx-hero mx-auto text-green">
+          <PictoShush className="nx-draw" />
+        </div>
         <div className="font-display text-xl font-extrabold">Mister White est démasqué !</div>
         <p className="text-ink-2">Il a une chance de deviner le mot des civils.</p>
       </Card>

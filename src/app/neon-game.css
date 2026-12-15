@@ -228,15 +228,15 @@
   place-items: center;
   color: color-mix(in srgb, var(--t) 22%, #fff);
   filter: drop-shadow(0 0 6px var(--t)) drop-shadow(0 0 16px color-mix(in srgb, var(--t) 60%, transparent));
-  animation: nx-appear 0.12s calc(var(--nx-d) + 0.36s) both;
 }
-.nx-sign-icon > span {
-  font-size: clamp(2.6rem, 8dvh, 3.4rem);
+.nx-sign-icon {
+  font-size: clamp(2.8rem, 8dvh, 3.8rem);
   line-height: 1;
 }
-.nx-sign-icon svg {
-  width: clamp(44px, 8dvh, 60px);
-  height: clamp(44px, 8dvh, 60px);
+/* Le picto se dessine au moment où le cadre s'allume. */
+.nx-sign-icon .nx-draw,
+.nx-sign-icon .nx-draw :is(path, circle, rect, ellipse) {
+  animation-delay: calc(var(--nx-d) + 0.3s);
 }
 .nx-sign-name {
   --nx-gutter: 104px;
@@ -254,8 +254,7 @@
     0 0 16px rgba(255, 182, 39, 0.7);
   text-wrap: balance;
 }
-.nx-t-amber .nx-intro-hook,
-.nx-intro:has(.nx-t-amber) .nx-intro-hook {
+.nx-intro[data-amber] .nx-intro-hook {
   color: #dffbff;
   text-shadow:
     0 0 4px var(--nx-cyan),
@@ -333,8 +332,8 @@
     padding: 22px 18px 20px;
     gap: 8px;
   }
-  .nx-sign-icon > span {
-    font-size: 2.2rem;
+  .nx-sign-icon {
+    font-size: 2.4rem;
   }
   .nx-sign-name {
     --nx-max: 2.5rem;
@@ -429,15 +428,6 @@ body[data-scene="bar"] .cs-sheet {
 }
 body[data-scene="bar"] .cs-sheet-grip {
   background: linear-gradient(180deg, #170c24 70%, rgba(23, 12, 36, 0));
-}
-
-/* Icône du jeu dans l'en-tête : petit caisson lumineux. */
-body[data-scene="bar"] .nx-hd-icon {
-  border: 1.5px solid rgba(69, 227, 255, 0.55);
-  background: var(--nx-glass);
-  box-shadow:
-    0 0 12px -4px var(--nx-cyan),
-    inset 0 0 10px -6px var(--nx-cyan);
 }
 
 /* =========================================================================
@@ -554,9 +544,7 @@ body[data-scene="bar"] .nx-hd-icon {
   font-size: 1.05rem;
   color: #fff;
 }
-.nx-step-gulps svg {
-  width: 17px;
-  height: 17px;
+.nx-step-gulps .nx-ico {
   color: var(--nx-amber);
 }
 .nx-step[data-rank="3"] .nx-step-gulps {
@@ -572,10 +560,9 @@ body[data-scene="bar"] .nx-hd-icon {
     0 0 16px var(--nx-cyan);
 }
 .nx-step .an-final-crown {
-  top: -36px;
+  top: -38px;
   margin-left: -16px;
-  width: 32px;
-  height: 32px;
+  font-size: 32px;
   color: #fff4d6;
   filter: drop-shadow(0 0 4px var(--nx-amber)) drop-shadow(0 0 12px var(--nx-amber));
 }

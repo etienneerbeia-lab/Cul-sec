@@ -122,11 +122,12 @@ export type Tube = "pink" | "cyan" | "amber" | "green";
 // la Monoton (très large) tienne toujours sur la plaque.
 export function NeonText({
   text,
-  tube = "pink",
+  tube,
   as: Tag = "span",
   className = "",
 }: {
   text: string;
+  // Sans couleur, le texte prend celle de son conteneur (--t).
   tube?: Tube;
   as?: "span" | "h1" | "h2" | "div";
   className?: string;
@@ -142,7 +143,7 @@ export function NeonText({
   let n = 0;
   return (
     <Tag
-      className={`nx-text nx-t-${tube} ${className}`}
+      className={`nx-text ${tube ? `nx-t-${tube}` : ""} ${className}`}
       style={{ "--len": longest } as CSSProperties}
       aria-label={text}
     >
@@ -170,9 +171,3 @@ export function NeonText({
   );
 }
 
-export const IconCrown = (p: SVGProps<SVGSVGElement>) => (
-  <Svg {...p}>
-    <path d="M4 17.5 3 7.5l5 4 4-6.5 4 6.5 5-4-1 10H4Z" />
-    <path d="M4.5 20.5h15" />
-  </Svg>
-);

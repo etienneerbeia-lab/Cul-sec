@@ -10,6 +10,7 @@ import { TimerBar, Waiting } from "../ui/Feedback";
 import { Card, Kicker, Screen } from "../ui/Layout";
 import { Avatar, cleanName, PlayerName } from "../ui/Players";
 import { GulpList, NextRoundActions, sumGulps } from "../ui/Results";
+import { PictoDice } from "../neon/Pictos";
 
 // Durée de roulé du premier dé, puis décalage entre deux atterrissages.
 const DIE_ROLL_S = 1.1;
@@ -59,7 +60,7 @@ export default function Dice421Screen() {
           haptics="impact"
           onClick={() => act({ type: "d421Roll" })}
         >
-          🎲 Lancer les dés
+          <PictoDice /> Lancer les dés
         </Button>
       ) : (
         <div className="grid grid-cols-2 gap-3">

@@ -8,27 +8,8 @@ import { Button } from "../ui/Button";
 import { Waiting } from "../ui/Feedback";
 import { Screen } from "../ui/Layout";
 import { Avatar, PlayerName } from "../ui/Players";
-import { NeonText, type Tube } from "../neon/Neon";
-
-// Couleur du tube de chaque jeu : on reconnaît le jeu à sa couleur d'une
-// manche à l'autre. Un jeu absent de la liste prend une couleur stable.
-const TUBES: Record<string, Tube> = {
-  high: "pink",
-  holdem: "green",
-  duel: "pink",
-  quiz: "cyan",
-  vote: "amber",
-  meme: "amber",
-  dice: "green",
-  undercover: "cyan",
-  blackjack: "green",
-  archery: "amber",
-  reflex: "cyan",
-};
-const ALL_TUBES: Tube[] = ["pink", "cyan", "amber", "green"];
-function tubeFor(id: string): Tube {
-  return TUBES[id] ?? ALL_TUBES[[...id].reduce((h, c) => h + c.charCodeAt(0), 0) % ALL_TUBES.length];
-}
+import { NeonText } from "../neon/Neon";
+import { GameIcon, gameTone, toneStyle } from "../neon/Pictos";
 
 // Le grésillement part quand l'enseigne commence à s'allumer : après le
 // balayage de transition s'il y en a un (voir anim/transition.css).
@@ -59,7 +40,6 @@ export default function RoundIntroScreen({
 }) {
   const rt = roundTypeById(game.roundTypeId as string);
   const duelists = rt.id === "duel" && game.duelists ? game.duelists.map((i) => game.playersPublic[i]) : null;
-  const tube = tubeFor(rt.id);
   useIgnitionSound();
   return (
     <Screen
@@ -73,12 +53,12 @@ export default function RoundIntroScreen({
         )
       }
     >
-      <div className="cs-intro nx-intro">
-        <div className={`nx-plate nx-sign nx-t-${tube}`}>
+      <div className="cs-intro nx-intro" data-amber={gameTone(rt.id) === "var(--nx-amber)" || undefined}>
+        <div className="nx-plate nx-sign" style={toneStyle(rt.id)}>
           <div className="nx-sign-icon" aria-hidden="true">
-            <span>{rt.icon}</span>
+            <GameIcon id={rt.id} fallback={rt.icon} className="nx-draw" />
           </div>
-          <NeonText as="h1" text={rt.label} tube={tube} className="nx-sign-name" />
+          <NeonText as="h1" text={rt.label} className="nx-sign-name" />
         </div>
 
         <p className="nx-intro-hook">{rt.tagline}</p>

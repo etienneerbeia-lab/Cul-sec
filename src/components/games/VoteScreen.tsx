@@ -10,6 +10,7 @@ import { TimerBar, Waiting } from "../ui/Feedback";
 import { Card, Kicker, Screen } from "../ui/Layout";
 import { cleanName, PlayerRow, playerColor } from "../ui/Players";
 import { GulpList, NextRoundActions, sumGulps } from "../ui/Results";
+import { PictoChili, PictoPencil } from "../neon/Pictos";
 
 export default function VoteScreen() {
   const { game, mySlug, busy, act, myVoteChoice } = useGame();
@@ -43,8 +44,16 @@ export default function VoteScreen() {
     >
       <Kicker className="mb-2 text-center">
         {qui ? "Qui de nous…" : "Tu préfères…"}
-        {v.spicy && <span className="ml-1.5 rounded-full bg-danger/25 px-2 py-0.5 text-danger">18+ 🌶️</span>}
-        {v.custom && <span className="ml-1.5 rounded-full bg-violet/25 px-2 py-0.5 text-violet">✍️ De la table</span>}
+        {v.spicy && (
+          <span className="ml-1.5 rounded-full bg-danger/25 px-2 py-0.5 text-danger">
+            18+ <PictoChili />
+          </span>
+        )}
+        {v.custom && (
+          <span className="ml-1.5 rounded-full bg-violet/25 px-2 py-0.5 text-violet">
+            <PictoPencil /> De la table
+          </span>
+        )}
       </Kicker>
       {!done && (
         <div className="mb-4">

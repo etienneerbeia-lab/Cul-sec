@@ -11,6 +11,7 @@ import { Verdict, Waiting } from "../ui/Feedback";
 import { Kicker, Screen } from "../ui/Layout";
 import { cleanName, isBotName } from "../ui/Players";
 import { GulpList, NextRoundActions, sumGulps } from "../ui/Results";
+import { Sips } from "../neon/Pictos";
 
 // Poker Soirée sur la table « Néon » (la même que le Poker Chill) : on mise
 // des gorgées, pas des jetons. Règles et actions inchangées.
@@ -76,7 +77,7 @@ export default function PokerScreen() {
       slug: p.slug,
       name: cleanName(p.name),
       bot: isBotName(p.name),
-      line2: `${p.gulpsTotal} 🍺`,
+      line2: <Sips n={p.gulpsTotal} />,
       out: p.folded,
       holding: !p.folded && !shown,
       faces: !p.folded && shown ? shown.map(toCode) : undefined,
@@ -84,9 +85,9 @@ export default function PokerScreen() {
       bubble: won
         ? { tone: "win", text: "GAGNE" }
         : p.folded
-          ? { tone: "fold", text: `COUCHÉ · ${p.foldCost ?? lost} 🍺` }
+          ? { tone: "fold", text: `COUCHÉ · BOIT ${p.foldCost ?? lost}` }
           : done && lost > 0
-            ? { tone: "lose", text: `BOIT ${lost} 🍺` }
+            ? { tone: "lose", text: `BOIT ${lost}` }
             : null,
       deadline: !done && game.turnIdx === i ? deadline : null,
       marks: [],
@@ -104,14 +105,15 @@ export default function PokerScreen() {
           Checker
         </Button>
         <Button size="sm" disabled={busy} onClick={() => act({ type: "bet", action: "bet" })}>
-          Miser 1 🍺
+          Miser <Sips n={1} />
         </Button>
       </div>
     ) : (
       <div className="grid grid-cols-3 gap-2">
         <Button variant="danger" size="sm" className="px-1!" disabled={busy} onClick={() => act({ type: "bet", action: "fold" })}>
           <span className="flex flex-col items-center leading-none">
-            Se coucher<span className="mt-0.5 text-[0.62rem] font-semibold opacity-80">tu bois {foldCost(game, meIdx)} 🍺</span>
+            Se coucher<span className="mt-0.5 text-[0.62rem] font-semibold opacity-80">tu bois <Sips n={foldCost(game, meIdx)} />
+            </span>
           </span>
         </Button>
         <Button variant="secondary" size="sm" disabled={busy} onClick={() => act({ type: "bet", action: "call" })}>
@@ -132,7 +134,17 @@ export default function PokerScreen() {
         <div className="min-w-0">
           <Kicker>{done ? "Abattage" : STREET_LABEL[game.street ?? "preflop"]}</Kicker>
           <div className="font-display text-xl leading-tight font-extrabold">
-            {done ? `Pot ${r?.potAtEnd ?? game.pot} 🍺` : game.currentBet ? `Mise à suivre : ${game.currentBet} 🍺` : "Personne n'a misé"}
+            {done ? (
+              <>
+                Pot <Sips n={r?.potAtEnd ?? game.pot} />
+              </>
+            ) : game.currentBet ? (
+              <>
+                Mise à suivre : <Sips n={game.currentBet} />
+              </>
+            ) : (
+              "Personne n'a misé"
+            )}
           </div>
         </div>
         {!done && <div className="shrink-0 text-right text-[0.7rem] text-mute">Mises de 1 · {POKER_MAX_BET - 1} relances max</div>}
@@ -145,7 +157,13 @@ export default function PokerScreen() {
             ? {
                 ...seats[0],
                 hole: myHand?.map(toCode),
-                label: me.folded ? `Couché · tu as bu ${me.foldCost ?? 0} 🍺` : myLabel,
+                label: me.folded ? (
+                  <>
+                    Couché · tu as bu <Sips n={me.foldCost ?? 0} />
+                  </>
+                ) : (
+                  myLabel
+                ),
                 folded: me.folded,
                 deadline: myTurn ? deadline : null,
               }

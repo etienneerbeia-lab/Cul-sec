@@ -7,8 +7,9 @@ import { Button } from "../ui/Button";
 import { CountUp, Waiting } from "../ui/Feedback";
 import { Screen, Section } from "../ui/Layout";
 import { cleanName, isBotName, playerColor, PlayerRow } from "../ui/Players";
-import { IconBot, IconCrown, IconPint, NeonText, type Tube } from "../neon/Neon";
+import { NeonText, type Tube } from "../neon/Neon";
 import { FinalConfetti, FinalFoam } from "../anim/FinalConfetti";
+import { PictoBot, PictoCrown, PictoPint, Sips } from "../neon/Pictos";
 
 // Ordre d'arrivée du podium (2e, 1er, 3e à l'écran) : le 3e, puis le 2e, puis le 1er.
 const STEP_DELAYS = [0.7, 1.2, 0.2];
@@ -63,7 +64,7 @@ export default function FinalScreen({
           {game.playersPublic
             .filter((p) => p.slug !== mySlug)
             .map((p) => (
-              <PlayerRow key={p.slug} name={p.name} slug={p.slug} onClick={() => onAssignCulSec(p.slug)} right={<span>🍺</span>} />
+              <PlayerRow key={p.slug} name={p.name} slug={p.slug} onClick={() => onAssignCulSec(p.slug)} right={<PictoPint className="text-xl text-beer" />} />
             ))}
         </div>
       </div>
@@ -101,7 +102,7 @@ export default function FinalScreen({
 
       <div className="nx-plate nx-culsec animate-pop">
         <div className="nx-culsec-label">
-          <IconPint />
+          <PictoPint />
           Cul sec final
         </div>
         {banner}
@@ -120,9 +121,13 @@ export default function FinalScreen({
                 >
                   <div className="relative" style={{ "--c": playerColor(p.slug) } as CSSProperties}>
                     <span className="nx-ring cs-avatar">
-                      {isBotName(p.name) ? <IconBot /> : cleanName(p.name).charAt(0).toUpperCase()}
+                      {isBotName(p.name) ? <PictoBot /> : cleanName(p.name).charAt(0).toUpperCase()}
                     </span>
-                    {i === 1 && <IconCrown className="an-final-crown" />}
+                    {i === 1 && (
+                      <span className="an-final-crown" aria-hidden>
+                        <PictoCrown />
+                      </span>
+                    )}
                   </div>
                   <span className="nx-name max-w-full">
                     {cleanName(p.name)}
@@ -132,11 +137,7 @@ export default function FinalScreen({
                     <span className="nx-rank" aria-label={`${STEP_RANKS[i]}e`}>
                       {STEP_RANKS[i]}
                     </span>
-                    <span className="nx-step-gulps">
-                      <CountUp value={p.gulpsTotal} duration={1200} />
-                      <IconPint />
-                      <span className="sr-only">gorgées</span>
-                    </span>
+                    <Sips className="nx-step-gulps" n={<CountUp value={p.gulpsTotal} duration={1200} />} />
                   </div>
                 </div>
               ) : (
