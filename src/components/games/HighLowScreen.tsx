@@ -7,6 +7,7 @@ import { TimerBar, Verdict, Waiting } from "../ui/Feedback";
 import { Kicker, Screen } from "../ui/Layout";
 import { Avatar, cleanName, PlayerName } from "../ui/Players";
 import { GulpList, NextRoundActions, sumGulps } from "../ui/Results";
+import { PictoArrowDown, PictoArrowUp, Sips } from "../neon/Pictos";
 
 export default function HighLowScreen() {
   const { game, mySlug, busy, act } = useGame();
@@ -26,10 +27,10 @@ export default function HighLowScreen() {
         ) : myTurn ? (
           <div className="grid grid-cols-2 gap-3">
             <Button disabled={busy} haptics="select" onClick={() => act({ type: "hlGuess", guess: "moins" })}>
-              ⬇ Moins
+              <PictoArrowDown /> Moins
             </Button>
             <Button disabled={busy} haptics="select" onClick={() => act({ type: "hlGuess", guess: "plus" })}>
-              ⬆ Plus
+              <PictoArrowUp /> Plus
             </Button>
           </div>
         ) : (
@@ -49,7 +50,7 @@ export default function HighLowScreen() {
           <div className="text-right">
             <Kicker>Série en jeu</Kicker>
             <div className="font-display text-2xl font-extrabold text-beer">
-              {h.pile} 🍺
+              <Sips n={h.pile} />
             </div>
           </div>
         </div>
@@ -65,7 +66,13 @@ export default function HighLowScreen() {
         <div key={h.turns.length}>
           <Verdict tone={last.correct ? "good" : "bad"}>
             {cleanName(last.name)} : {last.guess === "plus" ? "plus" : "moins"} →{" "}
-            {last.correct ? "gagné !" : `raté, ${last.drank} 🍺`}
+            {last.correct ? (
+              "gagné !"
+            ) : (
+              <>
+                raté, <Sips n={last.drank} />
+              </>
+            )}
           </Verdict>
         </div>
       )}

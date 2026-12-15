@@ -13,6 +13,7 @@ import { haptic } from "@/lib/haptics";
 import { Chips, Stepper } from "../ui/Form";
 import { Card, Note, Section } from "../ui/Layout";
 import { IconDice, IconPint } from "../neon/Neon";
+import { GameIcon, gameTone, toneStyle } from "../neon/Pictos";
 
 export const MAX_CASINO_BOTS = 6;
 
@@ -96,7 +97,9 @@ export function CasinoSettings({
       <Section title="Au programme">
         <Card className="flex flex-col gap-2">
           <div className="flex items-center gap-3">
-            <span className="text-3xl">{meta.icon}</span>
+            <span className="nx-gbadge" style={toneStyle(meta.id)}>
+              <GameIcon id={meta.id} fallback={meta.icon} />
+            </span>
             <div className="min-w-0">
               <div className="font-display text-lg font-bold leading-tight">{meta.label}</div>
               <div className="text-[0.85rem] text-ink-2">{meta.tagline}</div>
@@ -135,7 +138,7 @@ export function CasinoSettings({
                   on ? "border-cyan/70! bg-cyan/10!" : "opacity-60"
                 }`}
               >
-                <span className="text-2xl">{t.icon}</span>
+                <GameIcon id={t.id} fallback={t.icon} className="text-[1.6rem]" style={{ color: on ? gameTone(t.id) : undefined }} />
                 <span className="font-display text-[0.98rem] font-bold leading-tight">{t.label}</span>
                 <span className="text-[0.72rem] text-mute">{t.ready ? t.tagline : "Bientôt"}</span>
               </button>
@@ -160,7 +163,7 @@ export function CasinoSettings({
         </Section>
       )}
 
-      <Section title="Bots 🤖">
+      <Section title="Bots">
         <Card className="flex items-center justify-between gap-3">
           <p className="text-[0.9rem] leading-snug text-ink-2">
             {max === 0 ? "Table complète : 8 joueurs assis." : "Complète la table avec des joueurs virtuels."}

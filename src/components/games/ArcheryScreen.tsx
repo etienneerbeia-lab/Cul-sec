@@ -26,6 +26,7 @@ import {
   clampToTarget,
   windIntensityLabel,
 } from "@/lib/archery/physics";
+import { GameIcon } from "../neon/Pictos";
 
 // Couleur d'empennage par joueur (ordre de la table) ; le fût reste neutre.
 const ARROW_COLORS = [
@@ -82,7 +83,9 @@ export default function ArcheryScreen() {
     return (
       <Screen actions={<NextRoundActions />}>
         <div className="mb-4 text-center">
-          <div className="animate-pop text-5xl">🏹</div>
+          <div className="animate-pop nx-hero mx-auto text-cyan">
+            <GameIcon id="archery" className="nx-draw" />
+          </div>
           <h2 className="font-display text-2xl font-extrabold">
             Résultats du tir
           </h2>

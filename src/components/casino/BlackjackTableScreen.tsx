@@ -19,6 +19,7 @@ import { cleanName, isBotName } from "../ui/Players";
 import type { TagTone } from "./TableKit";
 import { ArcBlackjackTable, type ArcHand, type ArcPlace } from "./table/ArcBlackjackTable";
 import { useDealerChat } from "./table/DealerChat";
+import { PictoShuffle } from "../neon/Pictos";
 
 export const euro = (n: number) => formatChips(n, "euro");
 export const signed = (n: number) => (n > 0 ? `+${euro(n)}` : n < 0 ? `−${euro(-n)}` : "0 €");
@@ -215,7 +216,13 @@ function Table() {
       <div className="flex items-center justify-between gap-2">
         <Kicker>{roundLabel}</Kicker>
         <span className="text-[0.72rem] font-semibold text-mute">
-          {t.reshuffled && t.stage === "betting" ? "🔀 Sabot remélangé · " : ""}Mise {euro(BJT_RULES.minBet)} min
+          {t.reshuffled && t.stage === "betting" ? (
+            <>
+              <PictoShuffle /> Sabot remélangé ·{" "}
+            </>
+          ) : (
+            ""
+          )}Mise {euro(BJT_RULES.minBet)} min
         </span>
       </div>
 

@@ -7,6 +7,7 @@ import { TimerBar, Waiting } from "../ui/Feedback";
 import { Card, Kicker, Screen } from "../ui/Layout";
 import { Avatar, cleanName, PlayerRow } from "../ui/Players";
 import { GulpList, NextRoundActions, sumGulps } from "../ui/Results";
+import { PictoBolt, PictoPint, PictoTrophy } from "../neon/Pictos";
 
 const LETTERS = ["A", "B", "C", "D"];
 
@@ -44,7 +45,13 @@ export default function QcmScreen() {
               slug={p.slug}
               me={p.slug === mySlug}
               active={p.slug === q.champion}
-              detail={i === 0 && p.slug === q.champion ? "🏆 Champion de la manche" : undefined}
+              detail={
+                i === 0 && p.slug === q.champion ? (
+                  <>
+                    <PictoTrophy className="text-amber" /> Champion de la manche
+                  </>
+                ) : undefined
+              }
               right={
                 <span className="font-display text-xl font-extrabold tabular-nums">
                   {q.scores[p.slug].correct}/{q.questions.length}
@@ -55,7 +62,9 @@ export default function QcmScreen() {
         </div>
         {q.stage === "champion" && q.champion === mySlug && (
           <Card className="border-beer/40!">
-            <div className="mb-3 font-display text-xl font-extrabold">🏆 Tu es le champion !</div>
+            <div className="mb-3 flex items-center gap-2 font-display text-xl font-extrabold">
+              <PictoTrophy className="text-amber" /> Tu es le champion !
+            </div>
             <p className="mb-3 text-ink-2">Qui boit tes {QCM_CHAMPION_GULPS} gorgées ?</p>
             <div className="flex flex-col gap-2">
               {game.playersPublic
@@ -67,7 +76,7 @@ export default function QcmScreen() {
                     slug={p.slug}
                     disabled={busy}
                     onClick={() => act({ type: "qcmGive", targetSlug: p.slug })}
-                    right={<span className="text-xl">🍺</span>}
+                    right={<PictoPint className="text-xl text-beer" />}
                   />
                 ))}
             </div>
@@ -147,7 +156,8 @@ export default function QcmScreen() {
               }`}
             >
               <Avatar name={p.name} slug={p.slug} size={24} />
-              {cleanName(p.name)} {last.correct[p.slug] ? (last.fastest === p.slug ? "⚡" : "✓") : "🍺"}
+              {cleanName(p.name)}{" "}
+              {last.correct[p.slug] ? last.fastest === p.slug ? <PictoBolt /> : "✓" : <PictoPint />}
             </span>
           ))}
         </div>

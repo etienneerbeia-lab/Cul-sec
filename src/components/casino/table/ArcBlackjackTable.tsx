@@ -9,6 +9,7 @@ import { CroupiereBand } from "./Croupiere";
 import { DealerBubble, DealerChatButton, type DealerChatData } from "./DealerChat";
 import { HandRun, HandZoom, TotalBadge, layoutRun, type Align } from "./Hand";
 import type { Bubble, Stake } from "./NeonPokerTable";
+import { Sips } from "../../neon/Pictos";
 
 // Table de blackjack « Arc sourire » (Chill et Soirée) : composant
 // d'affichage seul. Les joueurs sont sur un arc en bas, leurs cartes en
@@ -71,7 +72,7 @@ export function ArcBlackjackTable({
   right: ArcPlace[];
   me: ArcPlace | null;
   deadlineTotal: number;
-  unit: string;
+  unit: ReactNode;
 }) {
   const [ref, W] = useWidth<HTMLDivElement>(358);
   const animate = useAfterFirstPaint();
@@ -304,7 +305,9 @@ function SpotCircle({ p, r, big = false, deadlineTotal, style }: { p: ArcPlace; 
         p.stake.kind === "chips" ? (
           <ChipStack amount={p.stake.amount} scale={big ? 0.95 : 0.72} maxColumns={2} maxPerColumn={4} />
         ) : (
-          <span className={`bv-spot-gulps ${big ? "bv-spot-gulps-big" : ""}`}>{p.stake.amount}🍺</span>
+          <span className={`bv-spot-gulps ${big ? "bv-spot-gulps-big" : ""}`}>
+            <Sips n={p.stake.amount} />
+          </span>
         )
       ) : null}
       {p.deadline && <TimerRing key={p.deadline} deadlineAt={p.deadline} totalMs={deadlineTotal} size={r * 2 + 10} stroke={3} />}

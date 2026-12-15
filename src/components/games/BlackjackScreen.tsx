@@ -15,6 +15,7 @@ import { Waiting } from "../ui/Feedback";
 import { Kicker, Screen } from "../ui/Layout";
 import { cleanName, isBotName, PlayerRow } from "../ui/Players";
 import { GulpList, NextRoundActions, sumGulps } from "../ui/Results";
+import { PictoPint, PictoSparkle, Sips } from "../neon/Pictos";
 
 // Blackjack Soirée sur la table « Arc sourire » (la même que la Blackjack
 // Table Chill) : on mise des gorgées contre la banque. Règles, rejeu de la
@@ -25,7 +26,7 @@ const TURN_MS = 30000;
 
 // Résultat d'une de mes mains.
 function myResult(r: BlackjackResultEntry): Bubble {
-  if (r.outcome === "lose") return { tone: "lose", text: `Tu bois ${r.amount} 🍺` };
+  if (r.outcome === "lose") return { tone: "lose", text: `Tu bois ${r.amount}` };
   if (r.outcome === "push") return { tone: "push", text: "Égalité" };
   if (r.outcome === "blackjack") return { tone: "bj", text: `BJ · ${r.amount} à donner` };
   return { tone: "win", text: `${r.amount} à donner` };
@@ -126,7 +127,9 @@ export default function BlackjackScreen() {
       name: cleanName(p.name),
       bot: isBotName(p.name),
       // Ma mise sous mon nom ; pour les autres, le cercle suffit.
-      sub: me ? (betting && !bj.betResponded.includes(p.slug) ? "mise…" : `mise ${staked} 🍺`) : betting && !bj.betResponded.includes(p.slug) ? "mise…" : "",
+      sub: me ? (betting && !bj.betResponded.includes(p.slug) ? "mise…" : <>
+              mise <Sips n={staked} />
+            </>) : betting && !bj.betResponded.includes(p.slug) ? "mise…" : "",
       busted: false,
       away: away.includes(p.slug),
       hands,
@@ -210,7 +213,7 @@ export default function BlackjackScreen() {
   const rightPlaces = others.slice(nLeft).reverse().map(placeOf);
   const mePlace = meIdx >= 0 ? placeOf(bj.players[meIdx]) : null;
   // Blackjack doré / main sautée : suit le rejeu, donc la carte est visible.
-  const lost = (bet: number) => `${bet} 🍺`;
+  const lost = (bet: number) => `BOIT ${bet}`;
   const fx = [...[...leftPlaces, ...rightPlaces].flatMap((p) => bjFxOf(p, false, lost)), ...bjFxOf(mePlace, true, lost)];
 
   const stageLabel =
@@ -235,7 +238,7 @@ export default function BlackjackScreen() {
           right={rightPlaces}
           me={mePlace}
           deadlineTotal={bj.stage === "betting" ? BET_MS : TURN_MS}
-          unit="🍺"
+          unit={<PictoPint />}
           croupier={chat ? { look: chat.croupier.look, dealCount: shown, chat } : null}
         />
         <BjHandFx rootRef={tableRef} hands={fx} />
@@ -243,7 +246,8 @@ export default function BlackjackScreen() {
 
       {pending?.slug === mySlug && (
         <div className="mt-4">
-          <Kicker className="mb-2 px-1 text-beer!">🎉 Gagné ! Qui boit tes {pending.amount} gorgées ?</Kicker>
+          <Kicker className="mb-2 px-1 text-beer!">
+            <PictoSparkle /> Gagné ! Qui boit tes {pending.amount} gorgées ?</Kicker>
           <div className="flex flex-col gap-2">
             {game.playersPublic
               .filter((p) => p.slug !== mySlug)
@@ -254,7 +258,7 @@ export default function BlackjackScreen() {
                   slug={p.slug}
                   disabled={busy}
                   onClick={() => act({ type: "bjDistribute", targetSlug: p.slug })}
-                  right={<span className="text-xl">🍺</span>}
+                  right={<PictoPint className="text-xl text-beer" />}
                 />
               ))}
           </div>
