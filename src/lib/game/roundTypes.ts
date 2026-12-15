@@ -10,6 +10,14 @@ export const ROUND_TYPES: RoundType[] = [
     cards: 1,
   },
   {
+    id: "bomb",
+    minPlayers: 2,
+    label: "Bombe",
+    tagline: "Une réponse pour passer la bombe. Boum, tu bois.",
+    icon: "💣",
+    cards: 0,
+  },
+  {
     id: "holdem",
     minPlayers: 2,
     label: "Poker",

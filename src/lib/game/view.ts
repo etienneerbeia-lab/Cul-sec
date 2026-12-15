@@ -51,6 +51,9 @@ export function viewFor(game: GameState, slug: string | null): PlayerView {
     g = { ...g, undercover: { ...u, secretWord: undefined, impostorSlug: undefined, impostorWord: undefined, votes: {} } };
   }
 
+  // Bombe : l'heure de l'explosion reste secrète, et le délai d'attente
+  // (qui tombe dessus) aussi.
+  if (g.bomb && g.phase === "bomb") g = { ...g, timer: undefined, bomb: { ...g.bomb, explodeAt: 0 } };
   if (g.highlow) g = { ...g, highlow: { ...g.highlow, deck: [] } };
   if (g.duel) g = { ...g, duel: { ...g.duel, deck: [] } };
   if (g.qcm && g.qcm.stage === "ask") {

@@ -1,6 +1,7 @@
 import type { ChipLedger } from "../chips/ledger";
 import type { PokerState } from "../poker/types";
 import type { BjtState } from "../bjtable/types";
+import type { BombState } from "../bomb/types";
 import type { CasinoGameId, CasinoOptions, CasinoRankEntry, Universe } from "../casino/types";
 import type { JusteCompteState } from "../justecompte/types";
 
@@ -18,6 +19,7 @@ export interface Card {
 
 export type RoundTypeId =
   | "high"
+  | "bomb"
   | "holdem"
   | "duel"
   | "quiz"
@@ -60,6 +62,7 @@ export interface PlayerPublic {
 export type GamePhase =
   | "lobby"
   | "roundIntro"
+  | "bomb"
   | "betting"
   | "showdown"
   | "vote"
@@ -492,6 +495,7 @@ export interface GameState {
   // Gorgées données pendant la manche en cours (affichées en fin de manche).
   drinks?: DrinkEntry[];
   highlow?: HighLowState;
+  bomb?: BombState;
   duel?: DuelState;
   qcm?: QcmState;
   justeCompte?: JusteCompteState;
