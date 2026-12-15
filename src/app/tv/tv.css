@@ -974,3 +974,18 @@
   font-family: var(--font-sans);
   font-size: 0.42em;
 }
+
+/* Pictos néon des jeux (Pictos.tsx) à l'échelle de la télé */
+.tv-intro .tv-icon {
+  filter: drop-shadow(0 0 10px currentColor);
+}
+.tv-intro .tv-icon svg,
+.tv-inline-ico svg {
+  width: 1em;
+  height: 1em;
+}
+.tv-inline-ico {
+  display: inline-block;
+  vertical-align: -0.12em;
+  filter: drop-shadow(0 0 8px currentColor);
+}
