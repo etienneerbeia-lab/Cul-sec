@@ -1,3 +1,5 @@
+import { PACK_QUESTIONS } from "./packs";
+
 // Questions de culture générale en QCM : la bonne réponse, puis 3 leurres.
 // Difficulté : 1 = facile, 2 = moyen, 3 = difficile.
 export interface GeneralQuestion {
@@ -109,7 +111,8 @@ const ROWS: Row[] = [
   [3, "Divers", "Quel écrivain a créé le détective Hercule Poirot ?", "Agatha Christie", ["Arthur Conan Doyle", "Georges Simenon", "Maurice Leblanc"]],
 ];
 
-export const GENERAL_QUESTIONS: GeneralQuestion[] = ROWS.map(([difficulty, category, prompt, answer, wrong], i) => ({
+// Le fonds historique (ids gen-NNN), puis les packs thématiques (packs.ts).
+const BASE_QUESTIONS: GeneralQuestion[] = ROWS.map(([difficulty, category, prompt, answer, wrong], i) => ({
   id: `gen-${String(i + 1).padStart(3, "0")}`,
   difficulty,
   category,
@@ -117,3 +120,5 @@ export const GENERAL_QUESTIONS: GeneralQuestion[] = ROWS.map(([difficulty, categ
   answer,
   wrong,
 }));
+
+export const GENERAL_QUESTIONS: GeneralQuestion[] = [...BASE_QUESTIONS, ...PACK_QUESTIONS];

@@ -6,6 +6,7 @@ import { syncClock } from "@/lib/clock";
 import { haptic } from "@/lib/haptics";
 import { onSoundChange, playSound, setSoundEnabled, soundEnabled } from "@/lib/sound";
 import { useViewportHeight } from "@/lib/useViewportHeight";
+import { readSeenHistory, rememberSeen } from "@/lib/seenHistory";
 import { roundTypeById } from "@/lib/game/roundTypes";
 import { RULES } from "@/lib/game/rules";
 import type { Card, CulSecRule, CustomQuestion, GameState, Player, RoundTypeId } from "@/lib/game/types";
@@ -93,6 +94,7 @@ export default function GameApp() {
         setMyQuestions(data.myQuestions ?? []);
         setTableQuestionCount(data.tableQuestionCount ?? 0);
         setGame(data.game);
+        rememberSeen(data.game?.usedQuestionIds);
         setMyHand(data.myHand);
         setMyVoteChoice(data.myVoteChoice);
         setMyUndercoverWord(data.myUndercoverWord);
@@ -155,7 +157,9 @@ export default function GameApp() {
     setError("");
     setBusy(true);
     try {
-      const data = await apiPost<RoomResponse>(path, body);
+      // L'historique de l'appareil évite de reposer les mêmes questions
+      // d'une soirée à l'autre.
+      const data = await apiPost<RoomResponse>(path, { ...(body as object), history: readSeenHistory() });
       haptic("success");
       setRoomCode(data.code);
       setMySlug(data.slug);
