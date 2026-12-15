@@ -1,0 +1,976 @@
+/* =========================================================================
+   Écran TV : la télé du salon affiche la partie en grand, les téléphones
+   servent de manettes. Même enseigne néon que l'accueil, à l'échelle d'un
+   mur : toutes les tailles sont en em, l'em suit la taille de l'écran
+   (20 px sur une télé 1080p, 13 px sur un écran 720p).
+   ========================================================================= */
+
+.tv {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  font-size: min(1.85vh, 1.04vw);
+  color: var(--color-ink);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21em;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 1.6em 2.4em;
+  padding: 2.2em 3em 2.6em;
+  cursor: default;
+}
+.tv[data-wide="true"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.tv * {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---- Bandeau du haut ---- */
+.tv-top {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 1.2em;
+  min-height: 3.4em;
+}
+.tv-brand {
+  font-family: var(--font-monoton), var(--font-display);
+  font-size: 2.1em;
+  line-height: 1;
+  color: #ffe6f0;
+  text-shadow:
+    0 0 4px var(--nx-pink),
+    0 0 12px var(--nx-pink),
+    0 0 28px rgba(255, 61, 139, 0.7);
+  white-space: nowrap;
+}
+.tv-brand .nx-dot {
+  display: inline-block;
+  width: 0.14em;
+  height: 0.14em;
+  margin: 0 0.12em;
+  vertical-align: 0.32em;
+  border-radius: 50%;
+  border: 2px solid var(--nx-amber);
+  background: #fff4d6;
+  box-shadow: 0 0 6px var(--nx-amber), 0 0 18px var(--nx-amber);
+}
+.tv-round {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.5em;
+}
+.tv-round small {
+  font-size: 0.7em;
+  font-weight: 700;
+  color: var(--color-ink-2);
+  letter-spacing: 0.04em;
+}
+.tv-join {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  color: var(--color-ink-2);
+  font-size: 1.05em;
+}
+.tv-join b {
+  font-family: var(--font-monoton), var(--font-display);
+  font-weight: 400;
+  font-size: 1.6em;
+  letter-spacing: 0.12em;
+  color: #dffbff;
+  text-shadow: 0 0 4px var(--nx-cyan), 0 0 14px var(--nx-cyan);
+}
+.tv-tools {
+  display: flex;
+  gap: 0.5em;
+}
+.tv-tool {
+  display: grid;
+  place-items: center;
+  width: 2.6em;
+  height: 2.6em;
+  border-radius: 50%;
+  border: 1.5px solid var(--nx-off);
+  background: var(--nx-glass);
+  color: var(--color-ink-2);
+  font-size: 1em;
+  opacity: 0.55;
+  transition: opacity 0.2s, border-color 0.2s;
+}
+.tv-tool:hover,
+.tv-tool:focus-visible {
+  opacity: 1;
+  border-color: var(--nx-cyan);
+  outline: none;
+}
+.tv-tool svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+/* ---- Scène principale ---- */
+.tv-stage {
+  position: relative;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6em;
+}
+.tv-board {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4em;
+  padding: 2.2em 2.6em;
+  border-radius: 1.4em;
+  border: 3px solid var(--c, #ff5aa8);
+  background: linear-gradient(180deg, rgba(28, 13, 26, 0.92), rgba(12, 5, 18, 0.92));
+  box-shadow:
+    0 0 14px -2px var(--c, var(--nx-pink)),
+    inset 0 0 22px -8px var(--c, var(--nx-pink)),
+    0 30px 60px -30px rgba(0, 0, 0, 0.9);
+}
+.tv-board[data-tone="cyan"] {
+  --c: var(--nx-cyan);
+}
+.tv-board[data-tone="amber"] {
+  --c: var(--nx-amber);
+}
+.tv-board[data-tone="green"] {
+  --c: var(--nx-green);
+}
+.tv-kick {
+  font-size: 1.05em;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+}
+.tv-q {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 3em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.tv-q.tv-q-lg {
+  font-size: 3.6em;
+}
+.tv-sub {
+  margin: 0;
+  font-size: 1.35em;
+  color: var(--color-ink-2);
+  text-wrap: balance;
+}
+.tv-fill {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Tube « option » : réponse, choix, légende. Allumé = gagnant / bonne réponse. */
+.tv-opt {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  min-height: 3.6em;
+  padding: 0.7em 1.2em;
+  border-radius: 0.9em;
+  border: 2px solid var(--c);
+  background: rgba(9, 4, 16, 0.7);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.6em;
+  line-height: 1.2;
+  overflow: hidden;
+  box-shadow: 0 0 10px -3px var(--c);
+}
+.tv-opt > * {
+  position: relative;
+}
+.tv-opt .tv-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--c);
+  opacity: 0.24;
+  transform-origin: left;
+  animation: tv-grow 1.1s var(--ease-out) both;
+}
+@keyframes tv-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.tv-opt[data-on="true"] {
+  box-shadow:
+    0 0 22px var(--c),
+    inset 0 0 16px -4px var(--c);
+}
+.tv-opt[data-off="true"] {
+  border-color: var(--nx-off);
+  box-shadow: none;
+  color: var(--color-mute);
+}
+.tv-opt .tv-letter {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 0.45em;
+  border: 2px solid var(--c);
+  font-size: 0.8em;
+  color: #fff;
+}
+.tv-opt .tv-count {
+  margin-left: auto;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  text-shadow: 0 0 10px var(--c);
+}
+.tv-opt .tv-names {
+  margin-left: auto;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.62em;
+  color: var(--color-ink-2);
+  text-align: right;
+}
+.tv-opts {
+  display: grid;
+  gap: 1em;
+}
+.tv-opts.tv-2col {
+  grid-template-columns: 1fr 1fr;
+}
+
+/* Duel « Tu préfères » : deux tubes face à face */
+.tv-versus {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: stretch;
+  gap: 1.4em;
+}
+.tv-versus .tv-opt {
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  min-height: 7em;
+  font-size: 2em;
+  padding: 1em;
+}
+.tv-versus .tv-opt .tv-count {
+  margin: 0;
+  font-size: 1.3em;
+}
+.tv-or {
+  align-self: center;
+  font-family: var(--font-yellowtail), cursive;
+  font-size: 3em;
+  color: #fff0d6;
+  text-shadow: 0 0 6px var(--nx-amber), 0 0 18px var(--nx-amber);
+}
+
+/* ---- Sous-bocks des joueurs ---- */
+.tv-rings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2em 1.4em;
+}
+.tv-ring {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45em;
+  width: 5.2em;
+}
+.tv-ring i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.6em;
+  height: 3.6em;
+  border-radius: 50%;
+  border: 2.5px solid var(--c);
+  background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.06), rgba(9, 4, 16, 0.85) 70%);
+  font-style: normal;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.5em;
+  color: #fff;
+  text-shadow: 0 0 10px var(--c);
+  box-shadow:
+    0 0 14px -2px var(--c),
+    inset 0 0 12px -5px var(--c);
+  transition:
+    opacity 0.3s,
+    filter 0.3s;
+}
+.tv-ring i svg {
+  width: 0.9em;
+  height: 0.9em;
+}
+.tv-ring span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1em;
+  font-weight: 600;
+  color: var(--color-ink-2);
+}
+.tv-ring[data-wait="true"] i {
+  opacity: 0.4;
+  filter: saturate(0.3);
+  box-shadow: none;
+}
+.tv-ring[data-out="true"] i {
+  opacity: 0.25;
+  filter: grayscale(1);
+  box-shadow: none;
+}
+.tv-ring[data-out="true"] span {
+  text-decoration: line-through;
+  color: var(--color-mute);
+}
+.tv-ring[data-turn="true"] i {
+  animation: tv-pulse 1.6s ease-in-out infinite;
+}
+@keyframes tv-pulse {
+  50% {
+    box-shadow:
+      0 0 28px 2px var(--c),
+      inset 0 0 16px -4px var(--c);
+  }
+}
+.tv-ring b {
+  position: absolute;
+  right: 0.55em;
+  top: 2.45em;
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  background: var(--nx-green);
+  color: #0b1a10;
+  font-size: 0.95em;
+  animation: tv-check 0.35s var(--ease-spring) both;
+}
+.tv-ring b svg {
+  width: 1em;
+  height: 1em;
+  stroke-width: 3;
+}
+@keyframes tv-check {
+  from {
+    transform: scale(0);
+  }
+}
+
+/* ---- Chrono ---- */
+.tv-timer {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
+.tv-timer-track {
+  flex: 1;
+  height: 0.55em;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.tv-timer-track > div {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--nx-cyan);
+  box-shadow: 0 0 12px var(--nx-cyan);
+  transition: width 0.25s linear;
+}
+.tv-timer[data-urgent="true"] .tv-timer-track > div {
+  background: var(--nx-pink);
+  box-shadow: 0 0 12px var(--nx-pink);
+}
+.tv-timer span {
+  min-width: 2.2em;
+  text-align: right;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.7em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Qui boit ---- */
+.tv-drinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8em;
+}
+.tv-drink {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.5em 1em 0.5em 0.6em;
+  border-radius: 99px;
+  border: 2px solid var(--nx-amber);
+  background: rgba(255, 182, 39, 0.08);
+  box-shadow: 0 0 10px -2px var(--nx-amber);
+  font-size: 1.3em;
+  animation: tv-in 0.5s var(--ease-out) both;
+}
+.tv-drink strong {
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+.tv-drink em {
+  font-style: normal;
+  color: var(--color-ink-2);
+  font-size: 0.8em;
+}
+.tv-drink svg {
+  width: 1.3em;
+  height: 1.3em;
+  color: var(--nx-amber);
+}
+@keyframes tv-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em);
+  }
+}
+
+/* ---- Classement (colonne de droite) ---- */
+.tv-side {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2em;
+}
+.tv-rank {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55em;
+  min-height: 0;
+  overflow: hidden;
+}
+.tv-rank-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  padding: 0.55em 0.9em;
+  border-radius: 0.8em;
+  background: rgba(9, 4, 16, 0.72);
+  border: 1.5px solid rgba(255, 255, 255, 0.08);
+  font-size: 1.15em;
+  transition: transform 0.5s var(--ease-out);
+}
+.tv-rank-row[data-top="true"] {
+  border-color: var(--nx-amber);
+  box-shadow: 0 0 12px -3px var(--nx-amber);
+}
+.tv-rank-row .tv-pos {
+  width: 1.3em;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--color-mute);
+}
+.tv-rank-row .tv-dot {
+  flex: none;
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 8px var(--c);
+}
+.tv-rank-row .tv-who {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.tv-rank-row .tv-val {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.tv-rank-row .tv-val small {
+  font-size: 0.65em;
+  font-weight: 600;
+  color: var(--color-ink-2);
+  margin-left: 0.25em;
+}
+.tv-h {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.5em;
+}
+.tv-side-join {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  padding: 0.9em;
+  border-radius: 1em;
+  background: var(--nx-glass);
+  border: 1.5px solid rgba(255, 255, 255, 0.08);
+  color: var(--color-ink-2);
+  font-size: 0.95em;
+  line-height: 1.35;
+}
+.tv-side-join .tv-qr {
+  width: 5.5em;
+  padding: 0.35em;
+  border-radius: 0.5em;
+  flex: none;
+}
+
+/* ---- QR : modules clairs sur fond nuit, cadre néon cyan ---- */
+.tv-qr {
+  display: block;
+  background: #f6f1ff;
+  border-radius: 1em;
+  padding: 0.9em;
+}
+.tv-qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---- Salon (avant la partie) ---- */
+.tv-lobby {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 2.4em 4em;
+  align-items: center;
+  min-height: 0;
+}
+.tv-lobby-sign {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6em;
+}
+.tv-lobby-sign .tv-step {
+  margin: 0;
+  font-size: 1.7em;
+  line-height: 1.35;
+  color: var(--color-ink-2);
+}
+.tv-lobby-sign .tv-step strong {
+  color: #fff;
+}
+.tv-url {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: #fff;
+}
+.tv-bigcode {
+  font-family: var(--font-monoton), var(--font-display);
+  font-weight: 400;
+  font-size: 9em;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: #dffbff;
+  text-shadow:
+    0 0 4px var(--nx-cyan),
+    0 0 16px var(--nx-cyan),
+    0 0 40px rgba(69, 227, 255, 0.7);
+}
+.tv-qr-frame {
+  width: 22em;
+  padding: 1em;
+  border-radius: 1.6em;
+  border: 3px solid var(--nx-cyan);
+  background: rgba(9, 4, 16, 0.8);
+  box-shadow:
+    0 0 18px -2px var(--nx-cyan),
+    inset 0 0 18px -6px var(--nx-cyan);
+}
+.tv-qr-frame p {
+  margin: 0.8em 0 0.1em;
+  text-align: center;
+  font-family: var(--font-yellowtail), cursive;
+  font-size: 2em;
+  color: #d8f9ff;
+  text-shadow: 0 0 4px var(--nx-cyan), 0 0 14px var(--nx-cyan);
+}
+.tv-lobby-players {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+}
+.tv-lobby-players .tv-h {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+}
+.tv-lobby-players .tv-h small {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.72em;
+  color: var(--color-ink-2);
+}
+.tv-lobby-players .tv-ring {
+  animation: tv-in 0.5s var(--ease-spring) both;
+}
+
+/* ---- Intro de manche ---- */
+.tv-intro {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2em;
+  text-align: center;
+}
+.tv-intro .tv-icon {
+  font-size: 7em;
+  line-height: 1;
+  filter: drop-shadow(0 0 18px rgba(255, 61, 139, 0.55));
+  animation: nx-ignite 1s both;
+}
+.tv-intro h1 {
+  margin: 0;
+  font-family: var(--font-monoton), var(--font-display);
+  font-weight: 400;
+  font-size: 5.6em;
+  line-height: 1.05;
+  color: #ffe6f0;
+  text-shadow:
+    0 0 4px var(--nx-pink),
+    0 0 14px var(--nx-pink),
+    0 0 36px rgba(255, 61, 139, 0.75);
+  animation: nx-ignite 1.1s 0.2s both;
+  text-wrap: balance;
+}
+.tv-intro .nx-script {
+  font-size: 3em;
+  animation: nx-ignite 0.9s 0.8s both;
+}
+
+/* ---- Mèmes ---- */
+.tv-meme {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 2em;
+  flex: 1;
+  min-height: 0;
+}
+.tv-meme img {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 0.8em;
+  min-height: 0;
+}
+
+/* ---- Undercover : indices ---- */
+.tv-clues {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14em, 1fr));
+  gap: 0.9em;
+}
+.tv-clue {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+  padding: 0.8em 1em;
+  border-radius: 0.8em;
+  border: 2px solid var(--c);
+  background: rgba(9, 4, 16, 0.7);
+  box-shadow: 0 0 10px -3px var(--c);
+  animation: tv-in 0.5s var(--ease-out) both;
+}
+.tv-clue span {
+  font-size: 1em;
+  color: var(--color-ink-2);
+  font-weight: 600;
+}
+.tv-clue strong {
+  font-family: var(--font-display);
+  font-size: 1.7em;
+  font-weight: 800;
+}
+
+/* ---- Fin de soirée : podium ---- */
+.tv-podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1.6em;
+  margin-top: auto;
+}
+.tv-step-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6em;
+  width: 11em;
+  animation: tv-in 0.7s var(--ease-out) both;
+}
+.tv-step-col .tv-ring {
+  width: 9em;
+}
+.tv-step-col .tv-block {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15em;
+  padding-top: 0.6em;
+  border-radius: 0.8em 0.8em 0 0;
+  border: 3px solid var(--c);
+  border-bottom: 0;
+  background: rgba(9, 4, 16, 0.75);
+  box-shadow: 0 0 14px -3px var(--c);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 2em;
+}
+.tv-step-col .tv-block small {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 0.45em;
+  font-weight: 600;
+  color: var(--color-ink-2);
+}
+
+/* ---- Accueil de l'écran TV (avant d'avoir un salon) ---- */
+.tv-home {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.2em;
+  text-align: center;
+}
+.tv-home .nx-plate {
+  padding: 2em 3em 1.6em;
+  border-radius: 1.6em;
+}
+.tv-home .nx-logo {
+  font-size: 6.5em;
+}
+.tv-home .nx-script {
+  font-size: 3em;
+}
+.tv-home-lead {
+  margin: 0;
+  max-width: 36ch;
+  font-size: 1.6em;
+  line-height: 1.4;
+  color: var(--color-ink-2);
+}
+.tv-home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.2em;
+}
+.tv-home-actions .cs-btn {
+  width: auto;
+  min-width: 16em;
+  font-size: 1.3em;
+}
+.tv-home-form {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
+.tv-home-form .cs-input {
+  width: 7.5em;
+  font-size: 2.2em;
+  text-align: center;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+.tv-err {
+  margin: 0;
+  font-size: 1.3em;
+  color: var(--color-danger);
+}
+.tv-back {
+  background: none;
+  border: 0;
+  color: var(--color-ink-2);
+  font-size: 1.2em;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.tv-back:focus-visible {
+  outline: 2px solid var(--nx-cyan);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* Petits écrans (ordi portable en portrait, tablette) : la colonne passe dessous. */
+@media (max-aspect-ratio: 4/3) {
+  .tv {
+    font-size: min(1.4vh, 1.6vw);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .tv-side {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .tv-side-join {
+    display: none;
+  }
+  .tv-lobby {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tv-qr-frame {
+    justify-self: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tv *,
+  .tv *::before,
+  .tv *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Fin de manche : révélation compacte, « Qui boit » dans un bandeau dessous. */
+.tv-board {
+  overflow: hidden;
+}
+.tv-board[data-compact="true"] {
+  gap: 1.1em;
+  padding: 1.8em 2.4em;
+}
+.tv-board[data-compact="true"] .tv-opts {
+  gap: 0.7em;
+}
+.tv-board[data-compact="true"] .tv-opt {
+  min-height: 2.7em;
+  font-size: 1.4em;
+}
+.tv-board[data-compact="true"] .tv-versus .tv-opt {
+  min-height: 5em;
+  font-size: 1.8em;
+}
+.tv-drinkbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 1.4em;
+  padding: 1em 1.4em;
+  border-radius: 1.2em;
+  border: 2px solid var(--nx-amber);
+  background: rgba(20, 10, 4, 0.82);
+  box-shadow:
+    0 0 14px -3px var(--nx-amber),
+    inset 0 0 16px -8px var(--nx-amber);
+}
+.tv-drinkbar .tv-h {
+  flex: none;
+  font-family: var(--font-yellowtail), cursive;
+  font-weight: 400;
+  font-size: 2.4em;
+  color: #fff0d6;
+  text-shadow: 0 0 4px var(--nx-amber), 0 0 14px var(--nx-amber);
+}
+.tv-drinkbar .tv-sub {
+  font-size: 1.3em;
+}
+
+/* Mèmes : légendes moins grandes que les réponses du quiz. */
+.tv-captions .tv-opt {
+  font-size: 1.35em;
+}
+.tv-meme {
+  overflow: hidden;
+}
+
+/* « Qui boit » plein écran (jeux sans révélation propre) */
+.tv-drinks-lg .tv-drink {
+  font-size: 1.9em;
+}
+
+/* Dés et cartes */
+.tv-dice {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  margin-left: auto;
+}
+.tv-die {
+  width: 1.5em;
+  height: 1.5em;
+  color: #fff;
+  filter: drop-shadow(0 0 6px var(--c, var(--nx-pink)));
+}
+.tv-dice-lg {
+  margin-left: 0;
+  gap: 0.6em;
+  font-size: 3.2em;
+}
+.tv-dice-lg .tv-sub {
+  margin-left: 0.6em;
+  font-size: 0.42em;
+}
+.tv-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1em;
+  width: 5.4em;
+  height: 7.6em;
+  border-radius: 0.8em;
+  border: 3px solid var(--nx-cyan);
+  background: rgba(9, 4, 16, 0.85);
+  box-shadow:
+    0 0 16px -2px var(--nx-cyan),
+    inset 0 0 14px -6px var(--nx-cyan);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.6em;
+  line-height: 1;
+  color: #fff;
+}
+.tv-card span:first-child {
+  font-size: 2.2em;
+}
+.tv-card span:last-child {
+  font-size: 1.6em;
+}
+.tv-card[data-red="true"] {
+  border-color: var(--nx-pink);
+  box-shadow:
+    0 0 16px -2px var(--nx-pink),
+    inset 0 0 14px -6px var(--nx-pink);
+}
+.tv-card[data-red="true"] span:last-child {
+  color: #ff8fbf;
+}
+.tv-opt .tv-kick {
+  font-family: var(--font-sans);
+  font-size: 0.42em;
+}
