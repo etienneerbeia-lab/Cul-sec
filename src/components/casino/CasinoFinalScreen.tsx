@@ -10,8 +10,10 @@ import { Waiting } from "../ui/Feedback";
 import { Card, Kicker, Screen, Section } from "../ui/Layout";
 import { cleanName, PlayerRow } from "../ui/Players";
 import { FinalConfetti } from "../anim/FinalConfetti";
+import { GameIcon, PictoMedal, PictoTrophy } from "../neon/Pictos";
 
-const MEDALS = ["🥇", "🥈", "🥉"];
+// Couleurs des médailles du podium : or (ambre), argent (blanc), bronze (rose).
+const MEDAL_TONES = ["text-amber", "text-ink", "text-[#ff9a6b]"];
 
 // Classement final commun à tous les jeux casino.
 export default function CasinoFinalScreen({
@@ -61,7 +63,7 @@ export default function CasinoFinalScreen({
       <FinalConfetti />
       <div className="py-2 text-center">
         <Kicker>
-          {meta.icon} {meta.label}
+          <GameIcon id={meta.id} fallback={meta.icon} /> {meta.label}
           {minutes ? ` · ${minutes} min` : ""}
         </Kicker>
         <h1 className="mt-1 font-display text-[2.4rem] font-extrabold leading-none">Classement</h1>
@@ -69,7 +71,8 @@ export default function CasinoFinalScreen({
 
       <Card className="animate-pop relative my-3 overflow-hidden text-center">
         <div className="pointer-events-none absolute -top-20 left-1/2 h-44 w-72 -translate-x-1/2 rounded-full bg-cyan/25 blur-3xl" />
-        <Kicker className="mb-1">🏆 {winners.length > 1 ? "Vainqueurs" : "Vainqueur"}</Kicker>
+        <Kicker className="mb-1">
+          <PictoTrophy className="text-amber" /> {winners.length > 1 ? "Vainqueurs" : "Vainqueur"}</Kicker>
         <div className="font-display text-[2rem] font-extrabold leading-tight break-words">
           {winners.map((w) => cleanName(w.name)).join(" & ") || "—"}
         </div>
@@ -87,7 +90,11 @@ export default function CasinoFinalScreen({
               detail={r.busted ? "Éliminé" : undefined}
               right={
                 <span className="flex items-center gap-2 font-display text-lg font-extrabold tabular-nums">
-                  <span className="text-mute">{MEDALS[r.rank - 1] ?? `${r.rank}e`}</span>
+                  {r.rank <= 3 ? (
+                    <PictoMedal rank={r.rank} className={`text-[1.4em] ${MEDAL_TONES[r.rank - 1]}`} />
+                  ) : (
+                    <span className="text-mute">{`${r.rank}e`}</span>
+                  )}
                   {formatChips(r.stack, meta.unit)}
                 </span>
               }

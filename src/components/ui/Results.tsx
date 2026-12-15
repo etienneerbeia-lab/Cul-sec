@@ -6,6 +6,7 @@ import { Button } from "./Button";
 import { Gulps, Waiting } from "./Feedback";
 import { Kicker } from "./Layout";
 import { PlayerRow } from "./Players";
+import { PictoPint, PictoTrophy } from "../neon/Pictos";
 
 export interface ResultRow {
   slug: string;
@@ -21,7 +22,9 @@ export function GulpList({ rows, title = "Qui boit ?" }: { rows: ResultRow[]; ti
   const sorted = [...rows].sort((a, b) => b.gulps - a.gulps);
   return (
     <div>
-      <Kicker className="mb-2 px-1 text-beer!">🍺 {title}</Kicker>
+      <Kicker className="mb-2 px-1 text-beer!">
+        <PictoPint /> {title}
+      </Kicker>
       <div className="stagger flex flex-col gap-2">
         {sorted.map((r) => (
           <PlayerRow
@@ -48,7 +51,13 @@ export function NextRoundActions() {
   return (
     <>
       <Button disabled={busy} haptics="turn" onClick={() => act({ type: "nextRound" })}>
-        {last ? "Voir le verdict final 🏆" : "Manche suivante"}
+        {last ? (
+          <>
+            Voir le verdict final <PictoTrophy />
+          </>
+        ) : (
+          "Manche suivante"
+        )}
       </Button>
       {!last && (
         <Button variant="ghost" disabled={busy} onClick={() => act({ type: "endNight" })}>

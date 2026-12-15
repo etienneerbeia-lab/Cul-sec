@@ -1,0 +1,164 @@
+/* =========================================================================
+   Pictos néon (components/neon/Pictos.tsx).
+   Un picto = un tube : trait arrondi en currentColor, halo de la même couleur.
+   Taille = 1em, donc il suit la taille du texte qui l'entoure.
+   ========================================================================= */
+
+.nx-ico {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.14em;
+  overflow: visible;
+}
+.nx-ico-emoji {
+  width: auto;
+  line-height: 1;
+}
+
+/* « 3 [chope] » : le nombre et sa chope, sans retour à la ligne. */
+.nx-sips {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.nx-sips .nx-ico {
+  vertical-align: 0;
+}
+
+/* Allumage : le trait se dessine, puis la lueur monte. */
+.nx-draw :is(path, circle, rect, ellipse) {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: nx-draw 0.9s var(--ease-out) 0.15s forwards;
+}
+.nx-draw {
+  animation: nx-glow 1.2s ease-out 0.15s both;
+}
+@keyframes nx-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes nx-glow {
+  from {
+    filter: drop-shadow(0 0 0 currentColor);
+  }
+  to {
+    filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 0 12px currentColor);
+  }
+}
+
+/* Pastille de jeu (en-tête de manche, règles, salon Chill). */
+.nx-gbadge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 16px;
+  font-size: 26px;
+  color: var(--t, var(--nx-pink));
+  background: color-mix(in srgb, var(--t, var(--nx-pink)) 9%, var(--nx-glass));
+  border: 1.5px solid color-mix(in srgb, var(--t, var(--nx-pink)) 55%, transparent);
+  box-shadow:
+    0 0 12px -4px var(--t, var(--nx-pink)),
+    inset 0 0 10px -6px var(--t, var(--nx-pink));
+}
+.nx-gbadge .nx-ico {
+  filter: drop-shadow(0 0 4px currentColor);
+}
+
+/* Grand picto seul au centre d'un écran (résultats, attente…). */
+.nx-hero {
+  display: grid;
+  place-items: center;
+  width: fit-content;
+  font-size: 3.4rem;
+  line-height: 1;
+}
+.nx-hero .nx-ico {
+  stroke-width: 1.5;
+}
+.nx-hero .nx-ico:not(.nx-draw) {
+  filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 0 12px currentColor);
+}
+
+/* Tuiles « Mini-jeux » du salon : tube éteint (verre gris), allumé à la
+   couleur du jeu quand il est coché. */
+.nx-game .nx-game-ico {
+  font-size: 1.75rem;
+  color: rgba(255, 255, 255, 0.34);
+  transition:
+    color 0.25s,
+    filter 0.25s;
+}
+.nx-game[aria-pressed="true"] {
+  border-color: var(--t, var(--nx-pink));
+  box-shadow:
+    0 0 14px -4px var(--t, var(--nx-pink)),
+    inset 0 0 12px -6px var(--t, var(--nx-pink));
+}
+.nx-game[aria-pressed="true"] .nx-game-ico {
+  color: var(--t, var(--nx-pink));
+  filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 0 9px currentColor);
+}
+.nx-game[aria-pressed="true"] .nx-game-ico :is(path, circle, rect, ellipse) {
+  stroke-dasharray: 1;
+  animation: nx-draw-from 0.6s var(--ease-out) both;
+}
+@keyframes nx-draw-from {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Intro de manche : le picto prend la couleur du jeu. */
+.cs-intro-icon > span > .nx-ico {
+  display: block;
+  color: var(--t, #fff);
+  stroke-width: 1.4;
+}
+
+/* Couronne du podium : de l'or. */
+.an-final-crown .nx-ico {
+  display: block;
+  width: 30px;
+  height: 30px;
+  color: var(--nx-amber);
+  filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 0 10px currentColor);
+}
+
+/* Avatars des bots : le robot dessiné, en blanc. */
+.cs-avatar .nx-ico,
+.pv-avatar .nx-ico {
+  width: 62%;
+  height: 62%;
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-draw,
+  .nx-draw :is(path, circle, rect, ellipse),
+  .nx-game[aria-pressed="true"] .nx-game-ico :is(path, circle, rect, ellipse) {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .nx-draw {
+    filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 0 12px currentColor);
+  }
+}
+
+/* La lampe « coché » s'allume à la couleur du jeu. */
+.nx-game[aria-pressed="true"] .nx-lamp {
+  border-color: var(--t, var(--nx-pink));
+  background: var(--t, var(--nx-pink));
+  color: #12081a;
+  box-shadow: 0 0 10px var(--t, var(--nx-pink));
+}

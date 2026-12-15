@@ -8,6 +8,7 @@ import { BlindChip, ChipStack, DealerButton } from "../Chips";
 import { Tag, type TagTone, TimerRing, useAfterFirstPaint, useWidth } from "../TableKit";
 import { outlinePath, perimeterPoint, placeToward, rectAt, SEAT_FRACTIONS, type Box, type Rect } from "./geometry";
 import { PlayingCard } from "./PlayingCard";
+import { PictoBot, PictoPint, Sips } from "../../neon/Pictos";
 
 // Table de poker « Néon » (Chill et Soirée) : composant d'affichage seul.
 // Chaque écran lui passe des sièges déjà mis en forme (jetons ou gorgées) ;
@@ -161,9 +162,9 @@ export function NeonPokerTable({
             style={{ left: cx, top: g.boardY - g.cardH / 2 - 6 }}
             data-pot
           >
-            {pot.kind === "chips" ? <ChipStack amount={pot.amount} maxColumns={4} maxPerColumn={6} /> : <span className="pv-mug">🍺</span>}
+            {pot.kind === "chips" ? <ChipStack amount={pot.amount} maxColumns={4} maxPerColumn={6} /> : <PictoPint className="pv-mug" />}
             <span key={pot.amount} className="pv-pot animate-pop">
-              Pot {pot.kind === "chips" ? formatChips(pot.amount) : `${pot.amount} 🍺`}
+              Pot {pot.kind === "chips" ? formatChips(pot.amount) : <Sips n={pot.amount} />}
             </span>
           </div>
         )}
@@ -198,7 +199,7 @@ export function NeonPokerTable({
                 </>
               ) : (
                 <span key={s.bet.amount} className="pv-gulps animate-pop">
-                  🍺 {s.bet.amount}
+                  <PictoPint /> {s.bet.amount}
                 </span>
               )}
             </div>
@@ -316,7 +317,7 @@ function Avatar({ s, size, deadline, deadlineTotal, dim }: { s: NeonSeat; size: 
         className={`pv-avatar ${dim ? "pv-avatar-out" : ""}`}
         style={{ background: `radial-gradient(circle at 35% 30%, ${playerColor(s.slug)}, #1a1030 125%)`, fontSize: size * 0.42 }}
       >
-        {s.bot ? "🤖" : s.name.charAt(0).toUpperCase()}
+        {s.bot ? <PictoBot /> : s.name.charAt(0).toUpperCase()}
       </span>
       {deadline && <TimerRing key={deadline} deadlineAt={deadline} totalMs={deadlineTotal} size={size + 10} stroke={3.5} />}
     </div>

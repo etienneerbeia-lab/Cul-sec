@@ -4,14 +4,19 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { serverNow } from "@/lib/clock";
 import { haptic } from "@/lib/haptics";
 import TimerPanic from "../anim/TimerPanic";
+import { PictoPint } from "../neon/Pictos";
 
 // Pastille « gorgées ». 10 et plus = cul sec.
 export function Gulps({ n, prefix = "" }: { n: number; prefix?: string }) {
   if (n <= 0) return <span className="cs-gulp cs-gulp-zero">0</span>;
-  if (n >= 10) return <span className="cs-gulp cs-gulp-cs">🍺 Cul sec</span>;
+  if (n >= 10) return (
+      <span className="cs-gulp cs-gulp-cs">
+        <PictoPint /> Cul sec
+      </span>
+    );
   return (
     <span className="cs-gulp">
-      🍺 {prefix}
+      <PictoPint /> {prefix}
       {n}
     </span>
   );

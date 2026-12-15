@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
+import { PictoPint } from "../neon/Pictos";
 
 // Mousse qui déborde : décalages fixes (pas de hasard au rendu).
 const FOAM = [
@@ -51,7 +52,7 @@ export default function GulpBadge({ value, pop }: { value: number; pop: { n: num
         if (e.target === e.currentTarget && e.animationName === "an-count-life") setRoll(null);
       }}
     >
-      🍺{" "}
+      <PictoPint />{" "}
       {reel ? (
         <span className="an-count-odo" aria-label={String(shown)}>
           <span className="an-count-reel" style={{ "--an-steps": reel.length - 1 } as CSSProperties}>
