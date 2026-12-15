@@ -66,6 +66,14 @@ export const ROUND_TYPES: RoundType[] = [
     cards: 0,
   },
   {
+    id: "synchro",
+    minPlayers: 3,
+    label: "Synchro",
+    tagline: "Pensez pareil. Ceux qui sortent du lot boivent.",
+    icon: "🎯",
+    cards: 0,
+  },
+  {
     id: "dice",
     minPlayers: 2,
     label: "421",

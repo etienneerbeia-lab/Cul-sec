@@ -70,6 +70,16 @@ export const RULES: Record<RoundTypeId, GameRules> = {
     how: ["Une image, 45 secondes pour écrire la légende la plus drôle.", "Puis vote pour ta préférée (pas la tienne)."],
     gulps: ["Légende la moins votée : 2 gorgées (égalité générale : personne).", "Pas de légende : 2 gorgées."],
   },
+  synchro: {
+    how: [
+      "Un thème s'affiche. Chacun écrit un mot en secret, 30 secondes. 3 thèmes par manche.",
+      "Le but : écrire la même chose que les autres. Majuscules, accents, articles et pluriels ne comptent pas.",
+    ],
+    gulps: [
+      "Pas dans la majorité (ou rien écrit) : 2 gorgées. Égalité en tête : les deux groupes sont sauvés.",
+      "Personne n'a le même mot : tout le monde boit 1.",
+    ],
+  },
   dice: {
     how: [
       "À ton tour : lance 3 dés, jusqu'à 3 fois. Touche les dés à garder avant de relancer.",

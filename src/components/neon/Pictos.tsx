@@ -83,6 +83,16 @@ const GAMES: Record<string, { tone: Tone; draw: ReactNode }> = {
       </>
     ),
   },
+  // Synchro : deux esprits qui se recouvrent.
+  synchro: {
+    tone: "green",
+    draw: (
+      <>
+        <circle cx="8.5" cy="12" r="6" pathLength={1} />
+        <circle cx="15.5" cy="12" r="6" pathLength={1} />
+      </>
+    ),
+  },
   dice: {
     tone: "amber",
     draw: (

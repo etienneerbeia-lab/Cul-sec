@@ -63,6 +63,8 @@ function playNight(room: Room, label: string): void {
     const v = viewFor(room.game, host);
     check(!v.game.hands, `${label}: mains envoyées au client`);
     if (v.game.undercover) check(!v.game.undercover.impostorSlug, `${label}: imposteur révélé`);
+    if (v.game.synchro?.stage === "write")
+      check(Object.keys(v.game.synchro.words).every((s) => s === host), `${label}: mots Synchro des autres envoyés`);
     if (v.game.blackjack) check(v.game.blackjack.deck.length === 0, `${label}: sabot envoyé`);
     now += 700;
   }
