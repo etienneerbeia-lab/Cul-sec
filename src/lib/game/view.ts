@@ -42,6 +42,12 @@ export function viewFor(game: GameState, slug: string | null): PlayerView {
   if (g.meme && g.phase === "memeCaption") g = { ...g, meme: { ...g.meme, captions: {} } };
   if (g.meme && g.phase === "memeVote") g = { ...g, meme: { ...g.meme, votes: {} } };
 
+  // Synchro : pendant l'écriture, chacun ne reçoit que son propre mot.
+  if (g.synchro?.stage === "write") {
+    const mine = slug ? g.synchro.words[slug] : undefined;
+    g = { ...g, synchro: { ...g.synchro, words: mine !== undefined && slug ? { [slug]: mine } : {} } };
+  }
+
   if (g.undercover) {
     const u = g.undercover;
     if (slug) {

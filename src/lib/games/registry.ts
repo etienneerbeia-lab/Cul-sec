@@ -4,6 +4,7 @@ import { duelModule } from "./duel";
 import { holdemModule } from "./poker";
 import { highlowModule } from "./highlow";
 import { memeModule, undercoverModule, voteModule } from "./party";
+import { synchroModule } from "./synchro";
 import { qcmModule } from "./qcm";
 import { archeryModule, blackjackModule } from "./skill";
 import { dice421Module } from "./dice421";
@@ -16,6 +17,7 @@ export const MODULES: Record<RoundTypeId, GameModule> = {
   quiz: qcmModule,
   vote: voteModule,
   meme: memeModule,
+  synchro: synchroModule,
   dice: dice421Module,
   undercover: undercoverModule,
   blackjack: blackjackModule,

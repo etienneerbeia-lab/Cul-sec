@@ -12,6 +12,7 @@ import MemeScreen from "./games/MemeScreen";
 import PokerScreen from "./games/PokerScreen";
 import QcmScreen from "./games/QcmScreen";
 import ReflexScreen from "./games/ReflexScreen";
+import SynchroScreen from "./games/SynchroScreen";
 import UndercoverScreen from "./games/UndercoverScreen";
 import VoteScreen from "./games/VoteScreen";
 import FinalScreen from "./screens/FinalScreen";
@@ -37,6 +38,7 @@ const SCREENS: Record<RoundTypeId, { phases: GamePhase[]; Screen: ComponentType 
   quiz: { phases: ["qcm"], Screen: QcmScreen },
   vote: { phases: ["vote"], Screen: VoteScreen },
   meme: { phases: ["memeCaption", "memeVote"], Screen: MemeScreen },
+  synchro: { phases: ["synchro"], Screen: SynchroScreen },
   dice: { phases: ["dice421"], Screen: Dice421Screen },
   undercover: { phases: ["undercoverClue", "undercoverVote", "undercoverGuess"], Screen: UndercoverScreen },
   blackjack: { phases: ["blackjack"], Screen: BlackjackScreen },

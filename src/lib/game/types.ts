@@ -1,6 +1,7 @@
 import type { ChipLedger } from "../chips/ledger";
 import type { PokerState } from "../poker/types";
 import type { BjtState } from "../bjtable/types";
+import type { SynchroState } from "../synchro/types";
 import type { CasinoGameId, CasinoOptions, CasinoRankEntry, Universe } from "../casino/types";
 
 export type SuitColor = "black" | "red";
@@ -22,6 +23,7 @@ export type RoundTypeId =
   | "quiz"
   | "vote"
   | "meme"
+  | "synchro"
   | "dice"
   | "undercover"
   | "blackjack"
@@ -63,6 +65,7 @@ export type GamePhase =
   | "vote"
   | "memeCaption"
   | "memeVote"
+  | "synchro"
   | "undercoverClue"
   | "undercoverVote"
   | "undercoverGuess"
@@ -477,6 +480,7 @@ export interface GameState {
   culSecTargetSlug?: string;
   vote?: VoteRoundState;
   meme?: MemeRoundState;
+  synchro?: SynchroState;
   undercover?: UndercoverRoundState;
   blackjack?: BlackjackRoundState;
   archery?: ArcheryRoundState;
