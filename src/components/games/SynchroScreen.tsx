@@ -18,7 +18,8 @@ import { GulpList, NextRoundActions, sumGulps } from "../ui/Results";
 const FLIP_STEP = 0.32;
 const FLIP_START = 0.25;
 const verdictAt = (n: number) => FLIP_START + n * FLIP_STEP + 0.35;
-const sec = (s: number) => ({ "--d": `${s}s` }) as CSSProperties;
+const flipAt = (s: number) => ({ "--d": `${s}s` }) as CSSProperties;
+const verdictDelay = (s: number) => ({ "--v": `${s}s` }) as CSSProperties;
 
 function gulpsWord(n: number) {
   return `${n} gorgée${n > 1 ? "s" : ""}`;
@@ -158,8 +159,8 @@ function SynchroReveal() {
           const word = r.words[slug];
           const fate = r.majority.includes(slug) ? "in" : "out";
           return (
-            <div key={slug} className="sy-card sy-reveal" data-fate={fate} style={sec(at)}>
-              <div className="sy-flip" style={sec(FLIP_START + i * FLIP_STEP)}>
+            <div key={slug} className="sy-card sy-reveal" data-fate={fate} style={verdictDelay(at)}>
+              <div className="sy-flip" style={flipAt(FLIP_START + i * FLIP_STEP)}>
                 <div className="sy-face sy-back">
                   <span className="sy-mark" aria-hidden="true">?</span>
                   <span className="sy-name">{name(slug)}</span>
@@ -177,7 +178,7 @@ function SynchroReveal() {
           );
         })}
       </div>
-      <div className="sy-verdict" data-tone={v.tone} style={sec(at + 0.25)} role="status">
+      <div className="sy-verdict" data-tone={v.tone} style={verdictDelay(at + 0.25)} role="status">
         <div className="sy-verdict-title">{v.title}</div>
         <div className="sy-verdict-sub">{v.sub}</div>
       </div>

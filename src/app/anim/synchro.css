@@ -159,18 +159,18 @@
 
 /* Verdict : la majorité s'allume, les autres tremblent */
 .sy-reveal[data-fate="in"] {
-  animation: sy-lit-green 0.5s var(--d) cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: sy-lit-green 0.5s var(--v) cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .sy-reveal[data-fate="in"] .sy-word {
-  animation: sy-word-green 0.5s var(--d) cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: sy-word-green 0.5s var(--v) cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .sy-reveal[data-fate="out"] {
   animation:
-    sy-shake 0.42s var(--d) cubic-bezier(0.36, 0.07, 0.19, 0.97) both,
-    sy-lit-pink 0.5s var(--d) cubic-bezier(0.16, 1, 0.3, 1) both;
+    sy-shake 0.42s var(--v) cubic-bezier(0.36, 0.07, 0.19, 0.97) both,
+    sy-lit-pink 0.5s var(--v) cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .sy-reveal[data-fate="out"] .sy-word {
-  animation: sy-word-pink 0.5s var(--d) cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: sy-word-pink 0.5s var(--v) cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 @keyframes sy-lit-green {
   to {
@@ -228,7 +228,7 @@
 .sy-verdict {
   margin-top: 22px;
   text-align: center;
-  animation: sy-rise 0.5s var(--d) cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: sy-rise 0.5s var(--v) cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .sy-verdict-title {
   font-family: var(--font-display);
@@ -316,7 +316,7 @@
     animation-name: none;
   }
   .sy-reveal[data-fate="out"] {
-    animation: sy-lit-pink 0.01s var(--d) both;
+    animation: sy-lit-pink 0.01s var(--v) both;
   }
   .sy-verdict {
     animation-duration: 0.01s;
