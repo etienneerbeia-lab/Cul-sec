@@ -1,17 +1,23 @@
 "use client";
 
-import { useEffect, type ReactNode, type SVGProps } from "react";
+import { Fragment, useEffect, type CSSProperties, type ReactNode, type SVGProps } from "react";
 
-// Décor « enseigne néon » de l'accueil et du salon : mur de briques sur le
-// fond de page, tant que l'écran est monté.
-export function useBarScene() {
+// Décor « enseigne néon » (mur de briques sur le fond de page) tant qu'un
+// écran qui l'utilise est monté : accueil, salon et écrans de jeu de la
+// Soirée. Compteur partagé : quand le salon cède la place à la partie, le
+// décor ne s'éteint pas entre les deux.
+let barUsers = 0;
+export function useBarScene(on = true) {
   useEffect(() => {
+    if (!on) return;
     const body = document.body;
+    barUsers++;
     body.dataset.scene = "bar";
     return () => {
-      if (body.dataset.scene === "bar") delete body.dataset.scene;
+      barUsers--;
+      if (barUsers === 0 && body.dataset.scene === "bar") delete body.dataset.scene;
     };
-  }, []);
+  }, [on]);
 }
 
 // Titre de section du salon : phrase simple, compteur optionnel en ambre.
@@ -104,5 +110,69 @@ export const IconBot = (p: SVGProps<SVGSVGElement>) => (
 export const IconPencil = (p: SVGProps<SVGSVGElement>) => (
   <Svg {...p}>
     <path d="M14.5 5.5 18.5 9.5M4 20l1-4.5L15.5 5a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L8.5 19 4 20Z" />
+  </Svg>
+);
+
+// Couleurs de tube de l'enseigne (voir neon.css).
+export type Tube = "pink" | "cyan" | "amber" | "green";
+
+// Texte en tube néon qui s'allume lettre par lettre en grésillant. Une
+// lettre « fatiguée » s'allume en dernier et sautille de temps en temps,
+// comme sur une vraie enseigne. La taille suit le mot le plus long pour que
+// la Monoton (très large) tienne toujours sur la plaque.
+export function NeonText({
+  text,
+  tube = "pink",
+  as: Tag = "span",
+  className = "",
+}: {
+  text: string;
+  tube?: Tube;
+  as?: "span" | "h1" | "h2" | "div";
+  className?: string;
+}) {
+  const words = text.split(/\s+/).filter(Boolean);
+  // Un nom long (« Tu préfères / Qui de nous ») tient sur deux lignes plutôt
+  // que de s'empiler mot par mot.
+  const chars = [...text].length;
+  const longest = Math.max(1, ...words.map((w) => [...w].length), chars > 12 ? Math.ceil(chars / 2) : 0);
+  const letters = words.flatMap((w) => [...w]).filter((c) => /\p{L}|\p{N}/u.test(c));
+  // Lettre fatiguée : vers les deux tiers du texte, jamais la première.
+  const faulty = letters.length > 2 ? Math.round((letters.length - 1) * 0.66) : -1;
+  let n = 0;
+  return (
+    <Tag
+      className={`nx-text nx-t-${tube} ${className}`}
+      style={{ "--len": longest } as CSSProperties}
+      aria-label={text}
+    >
+      {words.map((w, wi) => (
+        <Fragment key={wi}>
+          {wi > 0 && " "}
+          <span className="nx-word" aria-hidden="true">
+          {[...w].map((c, ci) => {
+            const lit = /\p{L}|\p{N}/u.test(c);
+            const i = lit ? n++ : n;
+            return (
+              <span
+                key={ci}
+                className={`nx-l${lit && i === faulty ? " nx-l-faulty" : ""}`}
+                style={{ "--i": i } as CSSProperties}
+              >
+                {c}
+              </span>
+            );
+          })}
+          </span>
+        </Fragment>
+      ))}
+    </Tag>
+  );
+}
+
+export const IconCrown = (p: SVGProps<SVGSVGElement>) => (
+  <Svg {...p}>
+    <path d="M4 17.5 3 7.5l5 4 4-6.5 4 6.5 5-4-1 10H4Z" />
+    <path d="M4.5 20.5h15" />
   </Svg>
 );

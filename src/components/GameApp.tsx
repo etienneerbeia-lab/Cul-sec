@@ -20,6 +20,7 @@ import GameRouter from "./GameRouter";
 import DrinkOverlay from "./anim/DrinkOverlay";
 import GulpBadge from "./anim/GulpBadge";
 import RoundWipe from "./anim/RoundWipe";
+import { useBarScene } from "./neon/Neon";
 import { casinoGameById } from "@/lib/casino/catalog";
 import { formatChips } from "@/lib/chips/format";
 
@@ -216,6 +217,9 @@ export default function GameApp() {
   const casino = game?.universe === "casino";
   const { toast: drinkToast, burst: drinkBurst } = useDrinkToast(game, myGulps, !!me && !casino);
   const wipeOn = useRoundWipe(game);
+  // Décor « enseigne néon » pendant toute la partie de Soirée (le Chill
+  // garde ses tables de casino).
+  useBarScene(!!roomCode && !casino);
 
   const openMenu = useCallback(() => setMenuOpen(true), []);
   const ctx: GameCtx | null = useMemo(
@@ -276,7 +280,7 @@ export default function GameApp() {
           </div>
         ) : inGame && phase !== "final" && phase !== "roundIntro" && rt ? (
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-white/10 bg-white/[0.06] text-2xl">
+            <span className="nx-hd-icon grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-white/10 bg-white/[0.06] text-2xl">
               {rt.icon}
             </span>
             <div className="min-w-0">
