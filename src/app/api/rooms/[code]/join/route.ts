@@ -31,6 +31,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ cod
       if (room.players.filter((p) => !p.bot && !p.left).length >= 16) fail(409, "Le salon est plein (16 joueurs).");
       const slug = uniqueSlug(name, room.players.map((p) => p.slug));
       room.players.push({ name, slug });
+      // Salon ouvert par un écran TV (ou hôte parti du salon) : le premier
+      // humain qui arrive prend la main.
+      if (!room.players.some((p) => p.slug === room.hostSlug && !p.left)) room.hostSlug = slug;
       return { slug, rejoined: false };
     });
     const { slug, rejoined } = result as { slug: string; rejoined: boolean };

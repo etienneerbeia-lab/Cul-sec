@@ -57,10 +57,18 @@ function generateCode(): string {
   return c;
 }
 
-export async function createRoom(host: Player): Promise<Room> {
+// `host` null : salon ouvert par un écran TV, sans joueur. Le premier
+// téléphone qui rejoint en devient l'hôte (voir la route join).
+export async function createRoom(host: Player | null): Promise<Room> {
   for (let i = 0; i < 20; i++) {
     const code = generateCode();
-    const room: Room = { code, hostSlug: host.slug, players: [host], game: lobbyGame(), createdAt: Date.now() };
+    const room: Room = {
+      code,
+      hostSlug: host?.slug ?? "",
+      players: host ? [host] : [],
+      game: lobbyGame(),
+      createdAt: Date.now(),
+    };
     const ok = await redis.set(kRoom(code), JSON.stringify(room), { nx: true, ex: ROOM_TTL_SECONDS });
     if (ok) {
       await redis.set(kVer(code), "1", { ex: ROOM_TTL_SECONDS });

@@ -43,6 +43,17 @@ On peut lancer une partie seul : des bots (🤖) gérés par le serveur
 complètent la table. À plusieurs, un jeu sans assez de joueurs est sauté
 (l'hôte peut ajouter des bots).
 
+## Écran TV (optionnel)
+
+Sur une télé ou un ordi, ouvrir `/tv` (lien « Une télé ? » sur l'accueil) :
+la télé ouvre un salon et affiche son code avec un QR code. Les joueurs
+rejoignent depuis leur téléphone comme d'habitude ; le premier arrivé devient
+l'hôte. Pendant la partie, la télé affiche en grand la question, qui a déjà
+joué, les révélations, qui boit et le classement. Elle ne compte pas comme un
+joueur et n'a pas de session : elle lit la vue « spectateur » du salon
+(`/api/tv/[code]`, sans aucun secret). On peut aussi afficher sur la télé un
+salon ouvert depuis un téléphone, avec son code. Sans télé, rien ne change.
+
 ## Architecture
 
 - `src/lib/store.ts` : un salon = un document Redis versionné ; toute

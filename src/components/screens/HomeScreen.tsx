@@ -90,6 +90,10 @@ export default function HomeScreen({
               </div>
             ))}
           </div>
+          {/* Écran TV : la télé ou l'ordi affiche la partie, les téléphones jouent. */}
+          <a href="/tv" className="inline-flex min-h-11 items-center text-[0.95rem] font-semibold text-cyan underline decoration-cyan/50 underline-offset-4">
+            Une télé ? Mets la partie sur grand écran
+          </a>
           <p className="m-0 text-[0.8rem] text-mute">À consommer avec modération. Buvez de l&apos;eau entre deux manches.</p>
         </div>
       </Screen>
