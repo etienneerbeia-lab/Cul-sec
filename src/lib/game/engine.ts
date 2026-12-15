@@ -101,6 +101,7 @@ function resetRoundFields(g: GameState): void {
   g.lastResults = undefined;
   g.drinks = [];
   g.highlow = undefined;
+  g.bomb = undefined;
   g.duel = undefined;
   g.qcm = undefined;
   g.reflex = undefined;

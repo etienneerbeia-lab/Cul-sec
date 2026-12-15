@@ -10,6 +10,7 @@ Next.js 16 · React 19 · Tailwind 4 · Upstash Redis · PWA.
 | Jeu | Joueurs | En bref |
 |---|---|---|
 | Plus ou Moins 🃏 | 1+ | Plus haute ou plus basse ? Une erreur et on boit toute la série. |
+| Bombe 💣 | 2+ | Une catégorie, une réponse pour passer la bombe ; minuteur caché, boum = 3 gorgées. |
 | Poker ♠️ | 2+ | Texas Hold'em ; se coucher = boire le pot (sans les mises refusées). |
 | Bataille ⚔️ | 2+ | Duel de cartes, « bataille ! » en cas d'égalité, paris des spectateurs. |
 | Culture G 🧠 | 1+ | 5 QCM chronométrés pour tout le monde en même temps. |

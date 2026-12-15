@@ -15,6 +15,14 @@ export const RULES: Record<RoundTypeId, GameRules> = {
     ],
     gulps: ["Tu te trompes (ou carte égale) : tu bois toute la série.", "La série repart ensuite à 1."],
   },
+  bomb: {
+    how: [
+      "Une catégorie s'affiche (marques de bière, capitales…) et la bombe part d'un joueur au hasard.",
+      "Celui qui l'a tape une réponse de la catégorie pour la passer au suivant. Une réponse déjà dite ne compte pas.",
+      "Le minuteur est caché : personne ne sait quand elle explose. La table juge les réponses douteuses.",
+    ],
+    gulps: ["Celui qui tient la bombe quand elle explose boit 3 gorgées."],
+  },
   holdem: {
     how: [
       "2 cartes chacun, puis le flop, le turn et la river. Le pot démarre à 2.",
