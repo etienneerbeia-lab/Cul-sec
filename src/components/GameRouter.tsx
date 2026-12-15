@@ -8,6 +8,7 @@ import BlackjackScreen from "./games/BlackjackScreen";
 import Dice421Screen from "./games/Dice421Screen";
 import DuelScreen from "./games/DuelScreen";
 import HighLowScreen from "./games/HighLowScreen";
+import JusteCompteScreen from "./games/JusteCompteScreen";
 import MemeScreen from "./games/MemeScreen";
 import PokerScreen from "./games/PokerScreen";
 import QcmScreen from "./games/QcmScreen";
@@ -35,6 +36,7 @@ const SCREENS: Record<RoundTypeId, { phases: GamePhase[]; Screen: ComponentType 
   holdem: { phases: ["betting"], Screen: PokerScreen },
   duel: { phases: ["duel"], Screen: DuelScreen },
   quiz: { phases: ["qcm"], Screen: QcmScreen },
+  justeCompte: { phases: ["justeCompte"], Screen: JusteCompteScreen },
   vote: { phases: ["vote"], Screen: VoteScreen },
   meme: { phases: ["memeCaption", "memeVote"], Screen: MemeScreen },
   dice: { phases: ["dice421"], Screen: Dice421Screen },

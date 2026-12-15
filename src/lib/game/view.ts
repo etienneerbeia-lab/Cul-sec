@@ -71,6 +71,20 @@ export function viewFor(game: GameState, slug: string | null): PlayerView {
     g = { ...g, qcm: { ...g.qcm, questions: g.qcm.questions.map((qq, i) => (i > g.qcm!.index ? { ...qq, answerIdx: undefined } : qq)) } };
   }
 
+  if (g.justeCompte) {
+    const j = g.justeCompte;
+    // Pendant la question : ni la réponse, ni les nombres des autres.
+    const asking = j.stage === "ask";
+    g = {
+      ...g,
+      justeCompte: {
+        ...j,
+        questions: j.questions.map((q, i) => (i > j.index || (asking && i === j.index) ? { ...q, answer: undefined } : q)),
+        guesses: asking ? (slug && j.guesses[slug] !== undefined ? { [slug]: j.guesses[slug] } : {}) : j.guesses,
+      },
+    };
+  }
+
   if (g.blackjack) {
     g = { ...g, blackjack: { ...g.blackjack, deck: [], dealer: { ...g.blackjack.dealer, hiddenCard: null } } };
   }

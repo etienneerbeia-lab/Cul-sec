@@ -34,6 +34,14 @@ export const ROUND_TYPES: RoundType[] = [
     cards: 0,
   },
   {
+    id: "justeCompte",
+    minPlayers: 2,
+    label: "Juste compte",
+    tagline: "Réponds par un nombre. Le plus loin boit.",
+    icon: "🎯",
+    cards: 0,
+  },
+  {
     id: "vote",
     minPlayers: 3,
     label: "Tu préfères / Qui de nous",

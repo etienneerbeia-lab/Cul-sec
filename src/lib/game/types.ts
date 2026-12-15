@@ -2,6 +2,7 @@ import type { ChipLedger } from "../chips/ledger";
 import type { PokerState } from "../poker/types";
 import type { BjtState } from "../bjtable/types";
 import type { CasinoGameId, CasinoOptions, CasinoRankEntry, Universe } from "../casino/types";
+import type { JusteCompteState } from "../justecompte/types";
 
 export type SuitColor = "black" | "red";
 
@@ -20,6 +21,7 @@ export type RoundTypeId =
   | "holdem"
   | "duel"
   | "quiz"
+  | "justeCompte"
   | "vote"
   | "meme"
   | "dice"
@@ -71,6 +73,7 @@ export type GamePhase =
   | "highlow"
   | "duel"
   | "qcm"
+  | "justeCompte"
   | "dice421"
   | "reflex"
   | "poker"
@@ -491,6 +494,7 @@ export interface GameState {
   highlow?: HighLowState;
   duel?: DuelState;
   qcm?: QcmState;
+  justeCompte?: JusteCompteState;
   reflex?: ReflexState;
   dice421?: Dice421State;
   // Incrémenté à chaque action acceptée : sert de clé d'attente aux jeux
