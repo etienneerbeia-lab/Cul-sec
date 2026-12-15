@@ -8,6 +8,7 @@ import { CountUp, Waiting } from "../ui/Feedback";
 import { Card, Kicker, Screen, Section } from "../ui/Layout";
 import { Avatar, cleanName, PlayerName, PlayerRow } from "../ui/Players";
 import { FinalConfetti, FinalFoam } from "../anim/FinalConfetti";
+import { PictoCrown, PictoPint, Sips } from "../neon/Pictos";
 
 // Ordre d'arrivée du podium (2e, 1er, 3e à l'écran) : le 3e, puis le 2e, puis le 1er.
 const STEP_DELAYS = [0.7, 1.2, 0.2];
@@ -59,7 +60,7 @@ export default function FinalScreen({
           {game.playersPublic
             .filter((p) => p.slug !== mySlug)
             .map((p) => (
-              <PlayerRow key={p.slug} name={p.name} slug={p.slug} onClick={() => onAssignCulSec(p.slug)} right={<span>🍺</span>} />
+              <PlayerRow key={p.slug} name={p.name} slug={p.slug} onClick={() => onAssignCulSec(p.slug)} right={<PictoPint className="text-xl text-beer" />} />
             ))}
         </div>
       </div>
@@ -95,7 +96,9 @@ export default function FinalScreen({
 
       <Card className="animate-pop relative my-3 overflow-hidden text-center">
         <div className="pointer-events-none absolute -top-20 left-1/2 h-44 w-72 -translate-x-1/2 rounded-full bg-amber/30 blur-3xl" />
-        <Kicker className="mb-1 text-beer!">🍺 Cul sec final</Kicker>
+        <Kicker className="mb-1 text-beer!">
+          <PictoPint /> Cul sec final
+        </Kicker>
         {banner}
       </Card>
 
@@ -108,7 +111,7 @@ export default function FinalScreen({
                   <Avatar name={p.name} slug={p.slug} size={i === 1 ? 60 : 48} />
                   {i === 1 && (
                     <span className="an-final-crown" aria-hidden>
-                      👑
+                      <PictoCrown />
                     </span>
                   )}
                 </div>
@@ -118,7 +121,7 @@ export default function FinalScreen({
                     i === 1 ? "h-28 bg-gradient-to-b from-beer/40 to-beer/5 text-2xl" : i === 0 ? "h-20 bg-white/10 text-xl" : "h-14 bg-white/[0.06] text-lg"
                   }`}
                 >
-                  <CountUp value={p.gulpsTotal} duration={1200} /> 🍺
+                  <Sips n={<CountUp value={p.gulpsTotal} duration={1200} />} />
                 </div>
               </div>
             ) : (

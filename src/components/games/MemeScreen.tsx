@@ -13,6 +13,7 @@ import { TimerBar, Waiting } from "../ui/Feedback";
 import { Kicker, Screen } from "../ui/Layout";
 import { cleanName } from "../ui/Players";
 import { GulpList, NextRoundActions, sumGulps } from "../ui/Results";
+import { PictoChili, PictoThumbUp, PictoTrophy } from "../neon/Pictos";
 
 // L'image du mème avec la légende incrustée, façon générateur de mèmes.
 // La place est réservée au bon format ; si l'image ne charge pas, on
@@ -26,7 +27,7 @@ function Meme({ url, caption, ratio = 1, small = false }: { url: string; caption
     >
       {failed ? (
         <div className="grid h-full w-full place-items-center p-4 text-center text-sm text-mute">
-          Image indisponible : imagine la scène et lâche ta meilleure vanne 😅
+          Image indisponible : imagine la scène et lâche ta meilleure vanne.
         </div>
       ) : (
         <img src={url} alt="Mème" className="block h-full w-full object-contain" onError={() => setFailed(true)} />
@@ -66,7 +67,11 @@ export default function MemeScreen() {
     return (
       <Screen actions={<NextRoundActions />}>
         <Meme url={r.memeUrl!} ratio={m.template.width / m.template.height} caption={best?.caption} />
-        {best && <p className="mt-2 text-center text-sm text-mute">🏆 Légende de {cleanName(best.name)}</p>}
+        {best && (
+          <p className="mt-2 text-center text-sm text-mute">
+            <PictoTrophy className="text-amber" /> Légende de {cleanName(best.name)}
+          </p>
+        )}
         <div className={`stagger mt-4 flex flex-col gap-2 ${reveal ? "" : "an-vote-still"}`}>
           {tallies.map((t, i) => {
             const gold = golds.includes(t.slug);
@@ -86,7 +91,7 @@ export default function MemeScreen() {
                   </div>
                   <span className="font-display text-lg font-extrabold">
                     <span className="an-vote-count" style={delay(0.35 + Math.min(i, 5) * 0.1)}>
-                      {t.votes} 👍
+                      {t.votes} <PictoThumbUp className="text-cyan" />
                     </span>
                   </span>
                 </div>
@@ -137,7 +142,8 @@ export default function MemeScreen() {
         </div>
         {m.theme && (
           <div className="mb-3 rounded-xl border border-danger/40 bg-danger/10 px-3 py-2 text-center">
-            <span className="text-[0.7rem] font-bold uppercase tracking-wider text-danger">Thème 18+ 🌶️</span>
+            <span className="text-[0.7rem] font-bold uppercase tracking-wider text-danger">Thème 18+ <PictoChili />
+            </span>
             <div className="font-display text-[1.05rem] font-bold leading-snug">{m.theme}</div>
           </div>
         )}

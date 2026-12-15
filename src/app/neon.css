@@ -456,20 +456,7 @@ button.nx-coaster:active .nx-ring {
   transform: scale(0.97);
 }
 .nx-game[aria-pressed="true"] {
-  border-color: var(--nx-pink);
   color: var(--color-ink);
-  box-shadow:
-    0 0 14px -4px var(--nx-pink),
-    inset 0 0 12px -6px var(--nx-pink);
-}
-.nx-game .nx-emoji {
-  font-size: 1.5rem;
-  line-height: 1;
-  filter: grayscale(1) brightness(0.7);
-  transition: filter 0.2s;
-}
-.nx-game[aria-pressed="true"] .nx-emoji {
-  filter: none;
 }
 .nx-lamp {
   display: grid;

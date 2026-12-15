@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { PictoBot } from "../neon/Pictos";
 
 const PALETTE = [
   ["#ff3d8b", "#b51f63"],
@@ -38,7 +39,7 @@ export function Avatar({ name, slug, size = 40 }: { name: string; slug: string; 
       className="cs-avatar relative"
       style={{ width: size, height: size, fontSize: size * 0.42, background: `linear-gradient(145deg, ${a}, ${b})` }}
     >
-      {bot ? "🤖" : cleanName(name).charAt(0).toUpperCase()}
+      {bot ? <PictoBot /> : cleanName(name).charAt(0).toUpperCase()}
     </span>
   );
 }

@@ -6,6 +6,7 @@ import { Button } from "../ui/Button";
 import { Waiting } from "../ui/Feedback";
 import { Screen } from "../ui/Layout";
 import { Avatar, PlayerName } from "../ui/Players";
+import { GameIcon, toneStyle } from "../neon/Pictos";
 
 // Écran d'ouverture de chaque manche, commun à tous les mini-jeux : icône,
 // numéro de manche, nom du jeu et une phrase d'accroche. Les règles
@@ -38,8 +39,10 @@ export default function RoundIntroScreen({
       }
     >
       <div className="cs-intro">
-        <div className="cs-intro-icon" aria-hidden="true">
-          <span>{rt.icon}</span>
+        <div className="cs-intro-icon" aria-hidden="true" style={toneStyle(rt.id)}>
+          <span>
+            <GameIcon id={rt.id} fallback={rt.icon} className="nx-draw" />
+          </span>
         </div>
 
         <div className="cs-intro-round">

@@ -10,6 +10,7 @@ import { useGame } from "../GameContext";
 import { Kicker, Screen } from "../ui/Layout";
 import { cleanName } from "../ui/Players";
 import { GulpList, NextRoundActions, sumGulps } from "../ui/Results";
+import { PictoBolt, Sips } from "../neon/Pictos";
 
 function fmt(t: ReflexTap | undefined): string {
   if (t === "early") return "Faux départ";
@@ -33,7 +34,9 @@ export default function ReflexScreen() {
     return (
       <Screen actions={<NextRoundActions />}>
         <div className="mb-4 text-center">
-          <div className="animate-pop text-5xl">⚡</div>
+          <div className="animate-pop nx-hero mx-auto text-amber">
+            <PictoBolt className="nx-draw" />
+          </div>
           <h2 className="font-display text-2xl font-extrabold">Réflexes</h2>
         </div>
         <div className="stagger mb-5 flex flex-col gap-2">
@@ -127,12 +130,12 @@ function ReflexPlay({ onTap }: { onTap: (p: { ms: number } | { early: true }) =>
             return (
               <div key={p.slug} className="cs-row" data-active={h.fastest === p.slug}>
                 <span className="flex-1 font-semibold">
-                  {h.fastest === p.slug && "⚡ "}
+                  {h.fastest === p.slug && <PictoBolt className="mr-1 text-amber" />}
                   {cleanName(p.name)}
                 </span>
                 <span className={`font-display font-extrabold tabular-nums ${bad ? "text-danger" : ""}`}>{fmt(t)}</span>
-                {h.early.includes(p.slug) && <span className="text-sm text-danger">+2 🍺</span>}
-                {h.slowest.includes(p.slug) && <span className="text-sm text-danger">+1 🍺</span>}
+                {h.early.includes(p.slug) && <Sips n="+2" className="text-sm text-danger" />}
+                {h.slowest.includes(p.slug) && <Sips n="+1" className="text-sm text-danger" />}
               </div>
             );
           })}
