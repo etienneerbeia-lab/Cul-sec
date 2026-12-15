@@ -1,7 +1,7 @@
 import { roundTypeById } from "../game/roundTypes";
 import { shuffleArr } from "../game/cards";
 import { fail, notNow } from "../errors";
-import { chance, drink, type GameModule, nameOf, pick, rand } from "../game/module";
+import { chance, drink, type GameModule, nameOf, pick, preferUnseen, rand } from "../game/module";
 import type { GameState, QcmQuestion } from "../game/types";
 import { QUIZ_QUESTIONS } from "../quiz/questions";
 import { GENERAL_QUESTIONS } from "../quiz/general";
@@ -53,8 +53,8 @@ function buildQuestion(g: GameState, used: Set<string>): QcmQuestion {
   const difficulty = weightedDifficulty();
   // Une chance sur deux : culture générale ; sinon capitales/drapeaux/dates.
   if (chance(0.5)) {
-    let pool = GENERAL_QUESTIONS.filter((q) => q.difficulty === difficulty && !used.has(q.id));
-    if (!pool.length) pool = GENERAL_QUESTIONS.filter((q) => !used.has(q.id));
+    const fresh = GENERAL_QUESTIONS.filter((q) => !used.has(q.id));
+    const pool = preferUnseen(g, fresh.filter((q) => q.difficulty === difficulty), fresh);
     if (pool.length) {
       const q = pick(pool);
       used.add(q.id);
@@ -64,9 +64,9 @@ function buildQuestion(g: GameState, used: Set<string>): QcmQuestion {
     }
   }
   const type = pick(["capital", "flag", "date"] as const);
-  let pool = QUIZ_QUESTIONS.filter((q) => q.type === type && q.difficulty === difficulty && !used.has(q.id));
-  if (!pool.length) pool = QUIZ_QUESTIONS.filter((q) => q.type === type && !used.has(q.id));
-  if (!pool.length) pool = QUIZ_QUESTIONS.filter((q) => q.type === type);
+  const ofType = QUIZ_QUESTIONS.filter((q) => q.type === type);
+  const fresh = ofType.filter((q) => !used.has(q.id));
+  const pool = fresh.length ? preferUnseen(g, fresh.filter((q) => q.difficulty === difficulty), fresh) : ofType;
   const q = pick(pool);
   used.add(q.id);
   const wrong =

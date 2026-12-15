@@ -1,4 +1,5 @@
 import type { VoteQuestion } from "./types";
+import { VOTE_PACKS, VOTE_PACKS_ADULT } from "./packs";
 
 // Dilemmes « Tu préfères ». Chaque paire doit être VRAIMENT dure à
 // départager : c'est le débat qui fait le jeu. On peut en ajouter à tout
@@ -12,7 +13,7 @@ import type { VoteQuestion } from "./types";
 const tp = (prefix: string, pairs: [string, string][]): VoteQuestion[] =>
   pairs.map(([promptA, promptB], i) => ({ id: `${prefix}-${String(i + 1).padStart(3, "0")}`, promptA, promptB }));
 
-export const VOTE_QUESTIONS: VoteQuestion[] = tp("tp", [
+const VOTE_BASE: VoteQuestion[] = tp("tp", [
   ["Avoir toujours 10 % de batterie", "Avoir toujours une chaussette mouillée"],
   ["Que ton patron lise tes messages de groupe", "Que ta mère lise tes conversations Tinder"],
   ["Éternuer chaque fois que quelqu'un dit ton prénom", "Avoir le hoquet chaque fois que tu mens"],
@@ -67,7 +68,7 @@ export const VOTE_QUESTIONS: VoteQuestion[] = tp("tp", [
   ["Retomber à 15 ans avec ta tête d'aujourd'hui", "Avoir 70 ans avec ta tête de 15 ans"],
 ]);
 
-export const VOTE_QUESTIONS_ADULT: VoteQuestion[] = tp("tpx", [
+const VOTE_BASE_ADULT: VoteQuestion[] = tp("tpx", [
   ["Le sexe sans préliminaires", "Les préliminaires sans le sexe"],
   ["Une pipe, mais seulement ça jusqu'à la fin de ta vie", "Un cunni, mais seulement ça jusqu'à la fin de ta vie"],
   ["Que tes parents tombent sur ton historique de navigation", "Que tes parents tombent sur tes nudes"],
@@ -158,3 +159,7 @@ export const VOTE_QUESTIONS_ADULT: VoteQuestion[] = tp("tpx", [
   ["Coucher avec ton premier amour 15 ans après", "Ne jamais savoir ce que ça aurait donné"],
   ["Que ton/ta partenaire ait un fétiche pour tes pieds", "Qu'il/elle ait un fétiche pour tes aisselles"],
 ]);
+
+// Fonds historique puis packs thématiques (packs.ts).
+export const VOTE_QUESTIONS: VoteQuestion[] = [...VOTE_BASE, ...VOTE_PACKS];
+export const VOTE_QUESTIONS_ADULT: VoteQuestion[] = [...VOTE_BASE_ADULT, ...VOTE_PACKS_ADULT];

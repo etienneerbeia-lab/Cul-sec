@@ -16,12 +16,12 @@ export function viewFor(game: GameState, slug: string | null): PlayerView {
   // cartes des autres). Par défaut, rien d'autre que le planning des bots
   // ne sort ; un jeu sans `redact` ne doit donc rien stocker de secret.
   if (game.universe === "casino") {
-    let g: GameState = { ...game, botPlan: undefined, customQuestions: undefined, hands: undefined };
+    let g: GameState = { ...game, botPlan: undefined, customQuestions: undefined, seenBefore: undefined, hands: undefined };
     const mod = moduleFor(game);
     if (mod?.redact && game.phase !== "lobby") g = mod.redact(g, slug);
     return { game: g, myHand: null, myVoteChoice: null, myUndercoverWord: null };
   }
-  let g: GameState = { ...game, hands: undefined, botPlan: undefined, customQuestions: undefined };
+  let g: GameState = { ...game, hands: undefined, botPlan: undefined, customQuestions: undefined, seenBefore: undefined };
   let myHand: Card[] | null = null;
   let myVoteChoice: string | null = null;
   let myUndercoverWord: string | null = null;

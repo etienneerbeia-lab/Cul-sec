@@ -1,3 +1,5 @@
+import { WHO_PACKS, WHO_PACKS_ADULT } from "./packs";
+
 // « Qui de nous… » : chaque entrée est la suite de la phrase, affichée
 // « Qui de nous <entrée> ? ». Deux pools, comme pour « Tu préfères » :
 // normal (drôle, gênant, jamais sexuel) et 18+ (mode activé dans le salon).
@@ -10,7 +12,7 @@ export interface WhoOfUsQuestion {
 const qui = (prefix: string, lines: string[]): WhoOfUsQuestion[] =>
   lines.map((p, i) => ({ id: `${prefix}-${String(i + 1).padStart(3, "0")}`, prompt: `Qui de nous ${p} ?` }));
 
-export const WHO_OF_US: WhoOfUsQuestion[] = qui("qui", [
+const WHO_BASE: WhoOfUsQuestion[] = qui("qui", [
   "se fait virer d'un bar en premier",
   "pleure en regardant un Pixar",
   "a déjà menti sur son CV et s'est fait griller",
@@ -65,7 +67,7 @@ export const WHO_OF_US: WhoOfUsQuestion[] = qui("qui", [
   "craquerait en premier dans une téléréalité",
 ]);
 
-export const WHO_OF_US_ADULT: WhoOfUsQuestion[] = qui("quix", [
+const WHO_BASE_ADULT: WhoOfUsQuestion[] = qui("quix", [
   "est le/la plus susceptible de se faire sucer ce soir",
   "finit la soirée dans un lit qui n'est pas le sien",
   "a déjà simulé et le fait encore",
@@ -153,3 +155,7 @@ export const WHO_OF_US_ADULT: WhoOfUsQuestion[] = qui("quix", [
   "a déjà raté un plan parce qu'il/elle s'est endormi(e) aux toilettes",
   "sort avec quelqu'un juste parce qu'il/elle a un bel appart",
 ]);
+
+// Fonds historique puis packs thématiques (packs.ts).
+export const WHO_OF_US: WhoOfUsQuestion[] = [...WHO_BASE, ...WHO_PACKS];
+export const WHO_OF_US_ADULT: WhoOfUsQuestion[] = [...WHO_BASE_ADULT, ...WHO_PACKS_ADULT];

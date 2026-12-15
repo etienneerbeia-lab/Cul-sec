@@ -467,6 +467,11 @@ export interface GameState {
   turnIdx?: number;
   lastResults?: LastResults;
   usedQuestionIds?: string[];
+  // Contenus (questions, paires de mots, mèmes) déjà vus par les joueurs de
+  // la table lors de soirées précédentes, du plus ancien au plus récent.
+  // Rempli au lancement depuis l'historique de chaque appareil ; on les
+  // repousse en fin de pioche. Jamais envoyé aux clients (voir view.ts).
+  seenBefore?: string[];
   totalRounds?: number;
   // Which mini-games the host opted into at launch — setupRoundType only
   // ever draws from this list. Optional only for defensiveness against an
