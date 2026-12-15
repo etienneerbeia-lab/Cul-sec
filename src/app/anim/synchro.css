@@ -1,0 +1,324 @@
+/* =========================================================================
+   Synchro : enseigne néon. Le thème brille en rose (cursive), chaque
+   joueur a sa carte de verre ; au dévoilement elles se retournent une à
+   une, la majorité s'allume en vert, les autres tremblent en rose.
+   ========================================================================= */
+
+.sy-head {
+  margin: 18px 0 6px;
+  text-align: center;
+}
+.sy-theme {
+  font-family: var(--font-yellowtail), cursive;
+  font-weight: 400;
+  font-size: clamp(2.3rem, 11.5vw, 3.1rem);
+  line-height: 1.08;
+  text-wrap: balance;
+  color: #ffe1f0;
+  text-shadow:
+    0 0 2px #fff,
+    0 0 8px var(--nx-pink),
+    0 0 22px var(--nx-pink);
+}
+.sy-step {
+  margin-top: 6px;
+  font-size: 0.86rem;
+  color: var(--color-ink-2);
+}
+.sy-rule {
+  margin: 4px auto 18px;
+  max-width: 30ch;
+  text-align: center;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: var(--color-ink-2);
+}
+
+/* ---- Cartes des joueurs ---- */
+.sy-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.sy-card {
+  position: relative;
+  display: flex;
+  min-height: 112px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 8px;
+  border-radius: 18px;
+  border: 1.5px solid var(--nx-off);
+  background: var(--nx-glass);
+  box-shadow: 0 16px 30px -20px rgba(0, 0, 0, 0.95);
+  transition:
+    border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.sy-card[data-state="ready"] {
+  border-color: var(--nx-cyan);
+  box-shadow:
+    0 0 12px -3px var(--nx-cyan),
+    inset 0 0 10px -5px var(--nx-cyan);
+}
+.sy-mark {
+  font-family: var(--font-monoton), var(--font-display);
+  font-size: 2.3rem;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.28);
+}
+.sy-card[data-state="ready"] .sy-mark,
+.sy-back .sy-mark {
+  color: #dffbff;
+  text-shadow:
+    0 0 2px #fff,
+    0 0 8px var(--nx-cyan),
+    0 0 20px var(--nx-cyan);
+}
+.sy-word {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.45rem;
+  line-height: 1.1;
+  color: var(--color-ink);
+}
+.sy-word.sy-blank {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-ink-2);
+}
+.sy-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.84rem;
+  color: var(--color-ink-2);
+}
+
+/* ---- Dévoilement ---- */
+.sy-reveal {
+  padding: 0;
+}
+.sy-flip {
+  position: relative;
+  width: 100%;
+  min-height: 112px;
+  animation: sy-squeeze 0.42s var(--d) cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+.sy-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 8px;
+}
+.sy-back {
+  animation: sy-hide 0.42s var(--d) step-end both;
+}
+.sy-front {
+  animation: sy-show 0.42s var(--d) step-end both;
+}
+@keyframes sy-squeeze {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0);
+  }
+}
+@keyframes sy-hide {
+  0%,
+  49% {
+    visibility: visible;
+  }
+  50%,
+  100% {
+    visibility: hidden;
+  }
+}
+@keyframes sy-show {
+  0%,
+  49% {
+    visibility: hidden;
+  }
+  50%,
+  100% {
+    visibility: visible;
+  }
+}
+
+/* Verdict : la majorité s'allume, les autres tremblent */
+.sy-reveal[data-fate="in"] {
+  animation: sy-lit-green 0.5s var(--v) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.sy-reveal[data-fate="in"] .sy-word {
+  animation: sy-word-green 0.5s var(--v) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.sy-reveal[data-fate="out"] {
+  animation:
+    sy-shake 0.42s var(--v) cubic-bezier(0.36, 0.07, 0.19, 0.97) both,
+    sy-lit-pink 0.5s var(--v) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.sy-reveal[data-fate="out"] .sy-word {
+  animation: sy-word-pink 0.5s var(--v) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes sy-lit-green {
+  to {
+    border-color: var(--nx-green);
+    box-shadow:
+      0 0 14px -2px var(--nx-green),
+      inset 0 0 12px -5px var(--nx-green);
+  }
+}
+@keyframes sy-lit-pink {
+  to {
+    border-color: var(--nx-pink);
+    box-shadow:
+      0 0 14px -2px var(--nx-pink),
+      inset 0 0 12px -5px var(--nx-pink);
+  }
+}
+@keyframes sy-word-green {
+  to {
+    color: #effff0;
+    text-shadow:
+      0 0 2px #fff,
+      0 0 8px var(--nx-green),
+      0 0 18px var(--nx-green);
+  }
+}
+@keyframes sy-word-pink {
+  to {
+    color: #ffe6f0;
+    text-shadow:
+      0 0 2px #fff,
+      0 0 8px var(--nx-pink),
+      0 0 18px var(--nx-pink);
+  }
+}
+@keyframes sy-shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+.sy-verdict {
+  margin-top: 22px;
+  text-align: center;
+  animation: sy-rise 0.5s var(--v) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.sy-verdict-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.55rem;
+  line-height: 1.15;
+}
+.sy-verdict[data-tone="good"] .sy-verdict-title {
+  color: #effff0;
+  text-shadow:
+    0 0 2px #fff,
+    0 0 8px var(--nx-green),
+    0 0 22px var(--nx-green);
+}
+.sy-verdict[data-tone="bad"] .sy-verdict-title {
+  color: #ffe6f0;
+  text-shadow:
+    0 0 2px #fff,
+    0 0 8px var(--nx-pink),
+    0 0 22px var(--nx-pink);
+}
+.sy-verdict-sub {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--color-ink);
+}
+@keyframes sy-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ---- Bilan de la manche ---- */
+.sy-recap-title {
+  margin: 10px 0 16px;
+  text-align: center;
+  font-family: var(--font-monoton), var(--font-display);
+  font-weight: 400;
+  font-size: 2.4rem;
+  color: #ffe6f0;
+  text-shadow:
+    0 0 4px var(--nx-pink),
+    0 0 12px var(--nx-pink),
+    0 0 28px rgba(255, 61, 139, 0.8);
+}
+.sy-row {
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(12, 6, 20, 0.74);
+}
+.sy-row-theme {
+  font-family: var(--font-yellowtail), cursive;
+  font-size: 1.45rem;
+  line-height: 1.1;
+  color: #ffe1f0;
+  text-shadow: 0 0 10px rgba(255, 61, 139, 0.7);
+}
+.sy-row-word {
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: #effff0;
+  text-shadow: 0 0 10px rgba(159, 242, 122, 0.55);
+}
+.sy-row-count {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--color-ink-2);
+  text-shadow: none;
+}
+.sy-row-out {
+  margin-top: 2px;
+  font-size: 0.88rem;
+  color: var(--color-ink-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sy-flip,
+  .sy-reveal[data-fate="out"] {
+    animation-name: none;
+  }
+  .sy-reveal[data-fate="out"] {
+    animation: sy-lit-pink 0.01s var(--v) both;
+  }
+  .sy-verdict {
+    animation-duration: 0.01s;
+  }
+}

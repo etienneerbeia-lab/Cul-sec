@@ -6,6 +6,7 @@ import { syncClock } from "@/lib/clock";
 import { haptic } from "@/lib/haptics";
 import { onSoundChange, playSound, setSoundEnabled, soundEnabled } from "@/lib/sound";
 import { useViewportHeight } from "@/lib/useViewportHeight";
+import { readSeenHistory, rememberSeen } from "@/lib/seenHistory";
 import { roundTypeById } from "@/lib/game/roundTypes";
 import { RULES } from "@/lib/game/rules";
 import type { Card, CulSecRule, CustomQuestion, GameState, Player, RoundTypeId } from "@/lib/game/types";
@@ -20,8 +21,10 @@ import GameRouter from "./GameRouter";
 import DrinkOverlay from "./anim/DrinkOverlay";
 import GulpBadge from "./anim/GulpBadge";
 import RoundWipe from "./anim/RoundWipe";
+import { useBarScene } from "./neon/Neon";
 import { casinoGameById } from "@/lib/casino/catalog";
 import { formatChips } from "@/lib/chips/format";
+import { GameIcon, PictoCheers, PictoCoin, PictoMenu, PictoPint, PictoSound, Sips, toneStyle } from "./neon/Pictos";
 
 const POLL_MS = 1200;
 
@@ -93,6 +96,7 @@ export default function GameApp() {
         setMyQuestions(data.myQuestions ?? []);
         setTableQuestionCount(data.tableQuestionCount ?? 0);
         setGame(data.game);
+        rememberSeen(data.game?.usedQuestionIds);
         setMyHand(data.myHand);
         setMyVoteChoice(data.myVoteChoice);
         setMyUndercoverWord(data.myUndercoverWord);
@@ -155,7 +159,9 @@ export default function GameApp() {
     setError("");
     setBusy(true);
     try {
-      const data = await apiPost<RoomResponse>(path, body);
+      // L'historique de l'appareil évite de reposer les mêmes questions
+      // d'une soirée à l'autre.
+      const data = await apiPost<RoomResponse>(path, { ...(body as object), history: readSeenHistory() });
       haptic("success");
       setRoomCode(data.code);
       setMySlug(data.slug);
@@ -216,6 +222,9 @@ export default function GameApp() {
   const casino = game?.universe === "casino";
   const { toast: drinkToast, burst: drinkBurst } = useDrinkToast(game, myGulps, !!me && !casino);
   const wipeOn = useRoundWipe(game);
+  // Décor « enseigne néon » pendant toute la partie de Soirée (le Chill
+  // garde ses tables de casino).
+  useBarScene(!!roomCode && !casino);
 
   const openMenu = useCallback(() => setMenuOpen(true), []);
   const ctx: GameCtx | null = useMemo(
@@ -266,8 +275,8 @@ export default function GameApp() {
       <header className="flex shrink-0 items-center gap-3 pb-3">
         {inGame && phase !== "final" && cg ? (
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-cyan/25 bg-cyan/[0.08] text-2xl">
-              {cg.icon}
+            <span className="nx-gbadge" style={toneStyle(cg.id)}>
+              <GameIcon id={cg.id} fallback={cg.icon} />
             </span>
             <div className="min-w-0">
               <Kicker>Chill · {roomCode}</Kicker>
@@ -276,8 +285,8 @@ export default function GameApp() {
           </div>
         ) : inGame && phase !== "final" && phase !== "roundIntro" && rt ? (
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-white/10 bg-white/[0.06] text-2xl">
-              {rt.icon}
+            <span className="nx-gbadge" style={toneStyle(rt.id)}>
+              <GameIcon id={rt.id} fallback={rt.icon} />
             </span>
             <div className="min-w-0">
               <Kicker>
@@ -299,14 +308,14 @@ export default function GameApp() {
         )}
         {inGame && me && casino && myStack !== null && (
           <div className="cs-gulp" aria-label="Mon solde">
-            🪙 {formatChips(myStack, cg?.unit)}
+            <PictoCoin /> {formatChips(myStack, cg?.unit)}
           </div>
         )}
         {inGame && me && !casino && (
           <GulpBadge value={myGulps} pop={drinkToast} />
         )}
         <IconButton label="Menu" onClick={() => setMenuOpen(true)}>
-          ☰
+          <PictoMenu />
         </IconButton>
       </header>
 
@@ -316,7 +325,7 @@ export default function GameApp() {
           className="animate-pop pointer-events-none fixed left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-full px-5 py-2.5 font-display text-lg font-extrabold text-[#2a1600] shadow-[0_10px_40px_-6px_rgba(255,182,39,0.9)]"
           style={{ top: "calc(var(--safe-top) + 66px)", background: "linear-gradient(180deg,#ffe08a,#ffb627)" }}
         >
-          🍺 Tu bois {drinkToast.n} gorgée{drinkToast.n > 1 ? "s" : ""} !
+          <PictoPint /> Tu bois {drinkToast.n} gorgée{drinkToast.n > 1 ? "s" : ""} !
         </div>
       )}
 
@@ -358,7 +367,7 @@ export default function GameApp() {
       ) : !casino && !game.playersPublic.some((p) => p.slug === mySlug) && phase !== "final" ? (
         <Screen center>
           <div className="flex flex-col items-center gap-2 text-center">
-            <div className="animate-float text-6xl">🍻</div>
+            <div className="animate-float nx-hero text-amber"><PictoCheers /></div>
             <h1 className="font-display text-3xl font-extrabold">Tu arrives en cours de partie</h1>
             <p className="text-ink-2">Tu prends place à la table dès la prochaine manche.</p>
           </div>
@@ -386,8 +395,8 @@ export default function GameApp() {
         {rt && inGame && phase !== "final" && (
           <div className="mb-6">
             <div className="mb-3 flex items-center gap-3">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-white/10 bg-white/[0.06] text-2xl">
-                {rt.icon}
+              <span className="nx-gbadge" style={toneStyle(rt.id)}>
+                <GameIcon id={rt.id} fallback={rt.icon} />
               </span>
               <div className="min-w-0">
                 <Kicker>Règles</Kicker>
@@ -407,7 +416,7 @@ export default function GameApp() {
               <ul className="flex flex-col gap-1.5 text-[0.95rem] leading-snug text-ink-2">
                 {RULES[rt.id].gulps.map((l) => (
                   <li key={l} className="flex gap-2">
-                    <span className="shrink-0">🍺</span>
+                    <PictoPint className="mt-[0.2em] shrink-0 text-beer" />
                     {l}
                   </li>
                 ))}
@@ -418,8 +427,8 @@ export default function GameApp() {
         {cg && inGame && phase !== "final" && (
           <div className="mb-6">
             <div className="mb-3 flex items-center gap-3">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-cyan/25 bg-cyan/[0.08] text-2xl">
-                {cg.icon}
+              <span className="nx-gbadge" style={toneStyle(cg.id)}>
+                <GameIcon id={cg.id} fallback={cg.icon} />
               </span>
               <div className="min-w-0">
                 <Kicker>Règles</Kicker>
@@ -471,7 +480,7 @@ export default function GameApp() {
                     name={p.name}
                     slug={p.slug}
                     me={p.slug === mySlug}
-                    right={<span className="font-display text-lg font-extrabold tabular-nums">{p.gulpsTotal} 🍺</span>}
+                    right={<span className="font-display text-lg font-extrabold tabular-nums"><Sips n={p.gulpsTotal} /></span>}
                   />
                 ))}
             </div>
@@ -534,12 +543,15 @@ export default function GameApp() {
 // `burst` dure plus longtemps que le toast : c'est l'animation plein écran.
 // Délai avant « Tu bois ! » : le temps de voir le résultat de la manche.
 const DRINK_DELAY_MS = 2500;
+// Jeux dont le résultat se dévoile plus lentement (droite de Juste compte).
+const DRINK_DELAY_BY_PHASE: Partial<Record<GameState["phase"], number>> = { justeCompte: 5000 };
 
 function useDrinkToast(game: GameState | null, myGulps: number, seated: boolean) {
   const [toast, setToast] = useState<{ n: number; id: number } | null>(null);
   const [burst, setBurst] = useState<{ n: number; id: number } | null>(null);
   const last = useRef<number | null>(null);
   const active = !!game && game.phase !== "lobby" && seated;
+  const delay = (game && DRINK_DELAY_BY_PHASE[game.phase]) ?? DRINK_DELAY_MS;
   useEffect(() => {
     if (!active) {
       last.current = null;
@@ -561,14 +573,15 @@ function useDrinkToast(game: GameState | null, myGulps: number, seated: boolean)
       playSound("drink");
       setToast({ n: myGulps - prev, id });
       setBurst({ n: myGulps - prev, id });
-    }, DRINK_DELAY_MS);
-    const hide = setTimeout(() => setToast((t) => (t?.id === id ? null : t)), DRINK_DELAY_MS + 2800);
-    const hideBurst = setTimeout(() => setBurst((b) => (b?.id === id ? null : b)), DRINK_DELAY_MS + 3600);
+    }, delay);
+    const hide = setTimeout(() => setToast((t) => (t?.id === id ? null : t)), delay + 2800);
+    const hideBurst = setTimeout(() => setBurst((b) => (b?.id === id ? null : b)), delay + 3600);
     return () => {
       clearTimeout(show);
       clearTimeout(hide);
       clearTimeout(hideBurst);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [myGulps, active]);
   return { toast, burst };
 }
@@ -598,7 +611,10 @@ function SoundToggle() {
       onClick={() => setSoundEnabled(!on)}
       className="cs-row mb-4 w-full text-left"
     >
-      <span className="flex-1 font-semibold">{on ? "🔊 Sons activés" : "🔇 Sons coupés"}</span>
+      <span className="flex flex-1 items-center gap-2 font-semibold">
+        <PictoSound on={on} className="text-[1.2em]" />
+        {on ? "Sons activés" : "Sons coupés"}
+      </span>
       <span className={`relative h-6 w-11 shrink-0 rounded-full transition ${on ? "bg-neon" : "bg-white/15"}`}>
         <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${on ? "left-[1.4rem]" : "left-0.5"}`} />
       </span>

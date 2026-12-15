@@ -3,7 +3,8 @@ import { cleanName, handleError, readBody, roomCode } from "@/lib/auth";
 import { fail } from "@/lib/errors";
 import { uniqueSlug } from "@/lib/game/engine";
 import { HOST_AWAY_MS } from "@/lib/game/room";
-import { createSession, mutateRoom, touchPresence } from "@/lib/store";
+import { cleanHistory } from "@/lib/history";
+import { createSession, mutateRoom, saveHistory, touchPresence } from "@/lib/store";
 import { writeSessionCookie } from "@/lib/session";
 
 // Rejoindre un salon avec son prénom.
@@ -15,7 +16,8 @@ import { writeSessionCookie } from "@/lib/session";
 export async function POST(req: NextRequest, { params }: { params: Promise<{ code: string }> }) {
   try {
     const code = await roomCode(params);
-    const name = cleanName((await readBody(req)).name);
+    const body = await readBody(req);
+    const name = cleanName(body.name);
     const now = Date.now();
     const { result, room } = await mutateRoom(code, (room, snap) => {
       const same = room.players.find((p) => !p.bot && p.name.toLowerCase() === name.toLowerCase());
@@ -35,7 +37,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ cod
       return { slug, rejoined: false };
     });
     const { slug, rejoined } = result as { slug: string; rejoined: boolean };
-    const [token] = await Promise.all([createSession(code, slug), touchPresence(code, slug)]);
+    const [token] = await Promise.all([
+      createSession(code, slug),
+      touchPresence(code, slug),
+      saveHistory(code, slug, cleanHistory(body.history)),
+    ]);
     const late = !rejoined && room.game.phase !== "lobby";
     const res = NextResponse.json({ code, name, slug, isHost: room.hostSlug === slug, rejoined, late });
     writeSessionCookie(res, { code, token });

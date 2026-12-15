@@ -20,6 +20,7 @@ import { IconBot, IconCheck, IconPencil, IconShare, NeonSection, useBarScene } f
 import { casinoBotBounds, CasinoSettings, UniverseSwitch } from "../casino/CasinoLobby";
 import { casinoGameById } from "@/lib/casino/catalog";
 import type { CasinoGameId, CasinoOptions, Universe } from "@/lib/casino/types";
+import { GameIcon, PictoChili, PictoWave, toneStyle } from "../neon/Pictos";
 
 export type LobbySetupPatch = { universe?: Universe; casinoGameId?: CasinoGameId; casinoOptions?: Partial<CasinoOptions> };
 
@@ -140,7 +141,13 @@ export default function LobbyScreen({
             <>
               {error && <Note tone="danger">{error}</Note>}
               <Button className="nx-tube" disabled={!canLaunchCasino} haptics="success" onClick={() => onLaunchCasino(casinoBotCount)}>
-                {casinoMeta.ready ? `${casinoMeta.icon} Lancer ${casinoMeta.label} · ${casinoTable} joueurs` : "Bientôt disponible"}
+                {casinoMeta.ready ? (
+                  <>
+                    <GameIcon id={casinoMeta.id} fallback={casinoMeta.icon} /> Lancer {casinoMeta.label} · {casinoTable} joueurs
+                  </>
+                ) : (
+                  "Bientôt disponible"
+                )}
               </Button>
             </>
           ) : (
@@ -205,8 +212,8 @@ export default function LobbyScreen({
                   )}
                 </span>
                 <span className="nx-name">{me ? `${name} (toi)` : name}</span>
-                <span className="an-lobby-wave" aria-hidden="true">
-                  👋
+                <span className="an-lobby-wave text-amber" aria-hidden="true">
+                  <PictoWave />
                 </span>
               </>
             );
@@ -294,11 +301,10 @@ export default function LobbyScreen({
                     onClick={() => toggle(t.id)}
                     aria-pressed={on}
                     className="nx-game"
+                    style={toneStyle(t.id)}
                   >
                     <span className="flex w-full items-center justify-between">
-                      <span className="nx-emoji" aria-hidden="true">
-                        {t.icon}
-                      </span>
+                      <GameIcon id={t.id} fallback={t.icon} className="nx-game-ico" />
                       <span className="nx-lamp">{on && <IconCheck />}</span>
                     </span>
                     <span className="font-display text-[0.98rem] font-bold leading-tight">{t.label}</span>
@@ -395,7 +401,7 @@ function TableQuestions({
         <p className="mb-3 text-[0.88rem] leading-snug text-ink-2">
           En attendant le lancement, glisse jusqu&apos;à {MAX_CUSTOM_QUESTIONS_PER_PLAYER} questions sur les gens présents. Elles
           sortiront en anonyme pendant les votes.
-          {others > 0 && ` ${others} déjà écrite${others > 1 ? "s" : ""} par les autres 👀`}
+          {others > 0 && ` ${others} déjà écrite${others > 1 ? "s" : ""} par les autres.`}
         </p>
         {mine.length > 0 && (
           <div className="mb-3 flex flex-col gap-2">
@@ -484,7 +490,9 @@ function AdultToggle({
         className="flex w-full items-center justify-between gap-3 text-left"
       >
         <span className="min-w-0">
-          <span className="block font-display text-[1.05rem] font-bold">Mode 18+ 🌶️</span>
+          <span className="flex items-center gap-1.5 font-display text-[1.05rem] font-bold">
+            Mode 18+ <PictoChili className="text-danger" />
+          </span>
           <span className="block text-[0.82rem] leading-snug text-ink-2">
             {on
               ? "Votes, Undercover et Mèmes version trash. Âmes sensibles s'abstenir."

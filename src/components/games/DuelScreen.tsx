@@ -8,6 +8,7 @@ import { TimerBar, Verdict, Waiting } from "../ui/Feedback";
 import { Kicker, Screen } from "../ui/Layout";
 import { Avatar, cleanName, PlayerName } from "../ui/Players";
 import { GulpList, NextRoundActions, sumGulps } from "../ui/Results";
+import { Sips } from "../neon/Pictos";
 
 export default function DuelScreen() {
   const { game, mySlug, busy, act } = useGame();
@@ -114,7 +115,7 @@ export default function DuelScreen() {
         </div>
       )}
 
-      {!done && <p className="mt-4 text-center text-sm text-mute">Le perdant boira {stake} 🍺 (+2 par bataille).</p>}
+      {!done && <p className="mt-4 text-center text-sm text-mute">Le perdant boira <Sips n={stake} /> (+2 par bataille).</p>}
 
       {done && (
         <div className="mt-4 flex flex-col gap-4">

@@ -255,7 +255,7 @@ export function HandZoom({
   name: string;
   hands: ZoomHand[];
   // Unité des mises : « € » (Chill) ou « 🍺 » (Soirée).
-  unit: string;
+  unit: ReactNode;
   deck: Deck;
 }) {
   useEffect(() => {

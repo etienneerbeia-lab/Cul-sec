@@ -1,0 +1,422 @@
+/* =========================================================================
+   Juste compte, style « Enseigne néon » : une droite graduée en tube rose,
+   les réponses tombent comme des punaises, la bonne réponse s'allume.
+   ========================================================================= */
+
+.jc-head {
+  padding-top: 6px;
+}
+.jc-kick {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #cdb6c9;
+}
+.jc-q {
+  margin-top: 10px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.62rem;
+  line-height: 1.2;
+  text-wrap: balance;
+  color: #f6eef6;
+}
+.jc-sub {
+  margin-top: 10px;
+  font-size: 0.9rem;
+  color: #cdb6c9;
+}
+
+/* ---- Saisie ---- */
+.jc-form,
+.jc-sent {
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.jc-sent-label {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #cdb6c9;
+}
+.jc-field {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 18px;
+  border: 2px solid #4fe6ff;
+  border-radius: 22px;
+  background: var(--nx-glass);
+  box-shadow:
+    0 0 12px -2px var(--nx-cyan),
+    inset 0 0 12px -4px var(--nx-cyan);
+  transition: box-shadow 0.25s;
+}
+.jc-field:focus-within {
+  box-shadow:
+    0 0 22px 0 var(--nx-cyan),
+    inset 0 0 16px -4px var(--nx-cyan);
+}
+.jc-input {
+  min-width: 0;
+  width: 100%;
+  flex: 1;
+  background: none;
+  border: 0;
+  outline: none;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 2.6rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: #dffbff;
+  caret-color: var(--nx-cyan);
+  text-shadow:
+    0 0 2px #fff,
+    0 0 12px var(--nx-cyan);
+}
+.jc-input::placeholder {
+  color: rgba(223, 251, 255, 0.35);
+  text-shadow: none;
+}
+.jc-unit {
+  flex: none;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: #cdb6c9;
+}
+.jc-sent-num {
+  font-family: var(--font-monoton), var(--font-display);
+  font-size: 2.4rem;
+  line-height: 1.2;
+  color: #dffbff;
+  text-shadow:
+    0 0 2px #fff,
+    0 0 8px var(--nx-cyan),
+    0 0 22px var(--nx-cyan);
+  animation: jc-light 0.9s ease-out both;
+}
+
+/* Qui a répondu : prénoms éteints, puis allumés à leur couleur. */
+.jc-dots {
+  margin-top: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.jc-dots li {
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1.5px solid var(--nx-off);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: rgba(246, 238, 246, 0.5);
+  transition:
+    color 0.3s,
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+.jc-dots li[data-on="true"] {
+  border-color: var(--c);
+  color: var(--c);
+  box-shadow: 0 0 10px -2px var(--c);
+}
+
+/* ---- La droite ---- */
+.jc-line {
+  position: relative;
+  margin-top: 22px;
+}
+.jc-axis {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--line-y);
+  height: 3px;
+  border-radius: 2px;
+  background: #ffd3e8;
+  box-shadow: 0 0 10px #ff3d9a;
+}
+.jc-tick {
+  position: absolute;
+  top: calc(var(--line-y) - 4px);
+  width: 2px;
+  height: 10px;
+  background: #7a5670;
+}
+.jc-tick span {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.75rem;
+  color: #cdb6c9;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.jc-tag {
+  position: absolute;
+  z-index: 1;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1.5px solid var(--c);
+  background: #1c0d1a;
+  color: var(--c);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.jc-stem,
+.jc-tag {
+  animation: jc-drop 0.5s cubic-bezier(0.22, 1, 0.36, 1) var(--d) both;
+}
+.jc-stem {
+  position: absolute;
+  width: 2px;
+  background: var(--c);
+  box-shadow: 0 0 6px var(--c);
+}
+.jc-tag[data-state="win"] {
+  animation:
+    jc-drop 0.5s cubic-bezier(0.22, 1, 0.36, 1) var(--d) both,
+    jc-win 0.6s ease-out calc(var(--answer-at) + 0.5s) forwards;
+}
+.jc-tag[data-state="lose"] {
+  animation:
+    jc-drop 0.5s cubic-bezier(0.22, 1, 0.36, 1) var(--d) both,
+    jc-lose 0.5s ease-out calc(var(--answer-at) + 0.6s) forwards;
+}
+
+.jc-answer {
+  position: absolute;
+  top: var(--line-y);
+  width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: jc-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--answer-at) both;
+}
+.jc-answer-bar {
+  width: 3px;
+  height: 40px;
+  background: #fff;
+  box-shadow: 0 0 10px #fff;
+}
+.jc-answer-num {
+  font-family: var(--font-monoton), var(--font-display);
+  font-size: 1.85rem;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: #ffe1f0;
+  text-shadow:
+    0 0 2px #fff,
+    0 0 8px #ff3d9a,
+    0 0 22px #ff3d9a;
+}
+
+/* ---- Résultats ---- */
+.jc-results {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.jc-results[style] {
+  animation: jc-fade 0.5s ease-out var(--rd) both;
+}
+.jc-tube {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  border: 2px solid var(--t);
+  background: #1c0d1a;
+  box-shadow:
+    0 0 10px var(--g),
+    inset 0 0 10px color-mix(in srgb, var(--g) 50%, transparent);
+}
+.jc-tube-win {
+  --t: #6cf29a;
+  --g: #3ee07a;
+}
+.jc-tube-lose {
+  --t: #ff5aa8;
+  --g: #ff3d9a;
+}
+.jc-tube-name {
+  min-width: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: #f6eef6;
+}
+.jc-tube-verdict {
+  flex: none;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: color-mix(in srgb, var(--t) 30%, #fff);
+  text-shadow:
+    0 0 2px #fff,
+    0 0 8px var(--g),
+    0 0 18px var(--g);
+}
+.jc-results-compact {
+  gap: 6px;
+}
+.jc-results-compact .jc-tube {
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 12px;
+  border-width: 1.5px;
+  box-shadow: 0 0 8px -2px var(--g);
+}
+.jc-results-compact .jc-tube-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.jc-tie {
+  text-align: center;
+  font-size: 0.92rem;
+  color: #cdb6c9;
+}
+
+/* ---- Récap ---- */
+.jc-title {
+  text-align: center;
+  font-family: var(--font-yellowtail), cursive;
+  font-size: 2.8rem;
+  line-height: 1.1;
+  color: #d8f9ff;
+  text-shadow:
+    0 0 4px var(--nx-cyan),
+    0 0 14px var(--nx-cyan);
+}
+.jc-recap {
+  margin: 18px 0 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.jc-recap-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.jc-recap-q {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.02rem;
+  line-height: 1.3;
+  color: #f6eef6;
+}
+.jc-recap-a {
+  font-family: var(--font-monoton), var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  color: #ffe1f0;
+  text-shadow:
+    0 0 2px #fff,
+    0 0 8px #ff3d9a,
+    0 0 20px #ff3d9a;
+}
+
+/* ---- Mouvement ---- */
+@keyframes jc-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes jc-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-6px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes jc-win {
+  from {
+    filter: none;
+  }
+  to {
+    filter: drop-shadow(0 0 10px #3ee07a) brightness(1.3);
+  }
+}
+@keyframes jc-lose {
+  0% {
+    transform: none;
+  }
+  20% {
+    transform: translateX(-4px);
+  }
+  40% {
+    transform: translateX(4px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  100% {
+    transform: none;
+    filter: drop-shadow(0 0 10px #ff3d9a) brightness(1.3);
+  }
+}
+@keyframes jc-fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes jc-light {
+  from {
+    opacity: 0.2;
+    filter: brightness(0.5);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jc-stem,
+  .jc-tag,
+  .jc-answer,
+  .jc-results[style],
+  .jc-sent-num {
+    animation-delay: 0s !important;
+  }
+}

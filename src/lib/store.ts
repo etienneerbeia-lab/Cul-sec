@@ -31,12 +31,17 @@ const kRoom = (code: string) => `cs2:room:${code}`;
 const kVer = (code: string) => `cs2:room:${code}:v`;
 const kSession = (code: string, token: string) => `cs2:room:${code}:s:${token}`;
 const kSeen = (code: string) => `cs2:room:${code}:seen`;
+// Historique des contenus déjà vus par chaque joueur lors de ses soirées
+// précédentes (envoyé par son appareil en entrant) : slug -> JSON string[].
+// Gardé hors du document du salon pour ne pas l'alourdir à chaque écriture.
+const kHist = (code: string) => `cs2:room:${code}:hist`;
 
 const CAS_SCRIPT = `
 if redis.call('GET', KEYS[2]) == ARGV[1] then
   redis.call('SET', KEYS[1], ARGV[2], 'EX', ARGV[3])
   redis.call('SET', KEYS[2], ARGV[4], 'EX', ARGV[3])
   redis.call('EXPIRE', KEYS[3], ARGV[3])
+  redis.call('EXPIRE', KEYS[4], ARGV[3])
   return 1
 end
 return 0`;
@@ -111,7 +116,7 @@ export async function touchPresence(code: string, slug: string): Promise<void> {
 async function casWrite(code: string, expected: number, room: Room): Promise<boolean> {
   const res = await redis.eval(
     CAS_SCRIPT,
-    [kRoom(code), kVer(code), kSeen(code)],
+    [kRoom(code), kVer(code), kSeen(code), kHist(code)],
     [String(expected), JSON.stringify(room), String(ROOM_TTL_SECONDS), String(expected + 1)]
   );
   return Number(res) === 1;
@@ -141,4 +146,26 @@ export async function createSession(code: string, slug: string): Promise<string>
   const token = randomBytes(24).toString("hex");
   await redis.set(kSession(code, token), { slug } satisfies SessionData, { ex: ROOM_TTL_SECONDS });
   return token;
+}
+
+export async function saveHistory(code: string, slug: string, ids: string[]): Promise<void> {
+  if (!ids.length) return;
+  const p = redis.pipeline();
+  p.hset(kHist(code), { [slug]: JSON.stringify(ids) });
+  p.expire(kHist(code), ROOM_TTL_SECONDS);
+  await p.exec();
+}
+
+export async function readHistories(code: string): Promise<Record<string, string[]>> {
+  const raw = (await redis.hgetall(kHist(code))) as Record<string, unknown> | null;
+  const out: Record<string, string[]> = {};
+  Object.entries(raw ?? {}).forEach(([slug, v]) => {
+    try {
+      const list = typeof v === "string" ? JSON.parse(v) : v;
+      if (Array.isArray(list)) out[slug] = list.filter((x): x is string => typeof x === "string");
+    } catch {
+      // entrée illisible : ignorée
+    }
+  });
+  return out;
 }

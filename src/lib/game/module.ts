@@ -77,8 +77,28 @@ export function findPlayer(g: GameState, slug: string) {
   return g.playersPublic.find((p) => p.slug === slug);
 }
 
+// Garde, dans `pool`, ce que la table n'a pas déjà vu lors de ses soirées
+// précédentes (g.seenBefore, du plus ancien au plus récent). Si tout a déjà
+// été vu, garde le tiers vu il y a le plus longtemps. Les pools sont essayés
+// dans l'ordre : le premier qui a de l'inédit gagne ; sinon on se rabat sur
+// le premier pool non vide.
+export function preferUnseen<T extends { id: string }>(g: GameState, ...pools: T[][]): T[] {
+  const nonEmpty = pools.filter((p) => p.length > 0);
+  if (!nonEmpty.length) return [];
+  const before = g.seenBefore;
+  if (!before?.length) return nonEmpty[0];
+  const rank = new Map(before.map((id, i) => [id, i]));
+  for (const pool of nonEmpty) {
+    const unseen = pool.filter((x) => !rank.has(x.id));
+    if (unseen.length) return unseen;
+  }
+  const oldest = [...nonEmpty[0]].sort((a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0));
+  return oldest.slice(0, Math.max(1, Math.ceil(oldest.length / 3)));
+}
+
 // Tire un contenu (question, image, paire de mots...) pas encore vu ce
-// soir ; quand tout a été vu, on recommence. Les ids vus sont gardés dans
+// soir, et de préférence jamais vu par la table (voir preferUnseen) ;
+// quand tout a été vu ce soir, on recommence. Les ids vus sont gardés dans
 // g.usedQuestionIds (partagé par tous les jeux, préfixes distincts).
 export function pickFresh<T extends { id: string }>(g: GameState, list: T[]): T {
   const used = new Set(g.usedQuestionIds ?? []);
@@ -88,7 +108,7 @@ export function pickFresh<T extends { id: string }>(g: GameState, list: T[]): T 
     g.usedQuestionIds = (g.usedQuestionIds ?? []).filter((id) => !ids.has(id));
     pool = list;
   }
-  const chosen = pick(pool);
+  const chosen = pick(preferUnseen(g, pool));
   g.usedQuestionIds = [...(g.usedQuestionIds ?? []), chosen.id];
   return chosen;
 }

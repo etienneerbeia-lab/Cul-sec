@@ -10,6 +10,14 @@ export const ROUND_TYPES: RoundType[] = [
     cards: 1,
   },
   {
+    id: "bomb",
+    minPlayers: 2,
+    label: "Bombe",
+    tagline: "Une réponse pour passer la bombe. Boum, tu bois.",
+    icon: "💣",
+    cards: 0,
+  },
+  {
     id: "holdem",
     minPlayers: 2,
     label: "Poker",
@@ -34,6 +42,14 @@ export const ROUND_TYPES: RoundType[] = [
     cards: 0,
   },
   {
+    id: "justeCompte",
+    minPlayers: 2,
+    label: "Juste compte",
+    tagline: "Réponds par un nombre. Le plus loin boit.",
+    icon: "🎯",
+    cards: 0,
+  },
+  {
     id: "vote",
     minPlayers: 3,
     label: "Tu préfères / Qui de nous",
@@ -47,6 +63,14 @@ export const ROUND_TYPES: RoundType[] = [
     label: "Mèmes",
     tagline: "Ta meilleure légende. La moins drôle boit.",
     icon: "😂",
+    cards: 0,
+  },
+  {
+    id: "synchro",
+    minPlayers: 3,
+    label: "Synchro",
+    tagline: "Pensez pareil. Ceux qui sortent du lot boivent.",
+    icon: "🎯",
     cards: 0,
   },
   {
