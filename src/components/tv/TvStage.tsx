@@ -7,6 +7,7 @@ import type { GameState, PlayerPublic } from "@/lib/game/types";
 import { useCountdown } from "../ui/Feedback";
 import { cleanName, isBotName, playerColor } from "../ui/Players";
 import { IconBot, IconCheck, IconPint } from "../neon/Neon";
+import { GameIcon, gameTone } from "../neon/Pictos";
 
 // Ce que la télé affiche pendant la partie : la question, qui a déjà joué,
 // puis les révélations et qui boit. Tout vient de la vue « spectateur » du
@@ -155,8 +156,8 @@ function TvIntro({ game }: { game: GameState }) {
         Manche {game.round}
         {game.totalRounds ? ` sur ${game.totalRounds}` : ""}
       </div>
-      <div className="tv-icon" aria-hidden="true">
-        {rt.icon}
+      <div className="tv-icon" aria-hidden="true" style={{ color: gameTone(rt.id) }}>
+        <GameIcon id={rt.id} fallback={rt.icon} />
       </div>
       <h1>{rt.label}</h1>
       <p className="nx-script m-0">{rt.tagline}</p>
@@ -723,7 +724,12 @@ function TvCasino({ game }: { game: GameState }) {
     <Board tone="cyan">
       <div className="tv-kick">Chill</div>
       <h1 className="tv-q tv-q-lg">
-        {cg?.icon} {cg?.label}
+        {cg && (
+          <span className="tv-inline-ico" style={{ color: gameTone(cg.id) }}>
+            <GameIcon id={cg.id} fallback={cg.icon} />
+          </span>
+        )}{" "}
+        {cg?.label}
       </h1>
       {cg && <p className="tv-sub">{cg.tagline}</p>}
       <div className="tv-fill" />
