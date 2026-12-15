@@ -534,12 +534,15 @@ export default function GameApp() {
 // `burst` dure plus longtemps que le toast : c'est l'animation plein écran.
 // Délai avant « Tu bois ! » : le temps de voir le résultat de la manche.
 const DRINK_DELAY_MS = 2500;
+// Jeux dont le résultat se dévoile plus lentement (droite de Juste compte).
+const DRINK_DELAY_BY_PHASE: Partial<Record<GameState["phase"], number>> = { justeCompte: 5000 };
 
 function useDrinkToast(game: GameState | null, myGulps: number, seated: boolean) {
   const [toast, setToast] = useState<{ n: number; id: number } | null>(null);
   const [burst, setBurst] = useState<{ n: number; id: number } | null>(null);
   const last = useRef<number | null>(null);
   const active = !!game && game.phase !== "lobby" && seated;
+  const delay = (game && DRINK_DELAY_BY_PHASE[game.phase]) ?? DRINK_DELAY_MS;
   useEffect(() => {
     if (!active) {
       last.current = null;
@@ -561,14 +564,15 @@ function useDrinkToast(game: GameState | null, myGulps: number, seated: boolean)
       playSound("drink");
       setToast({ n: myGulps - prev, id });
       setBurst({ n: myGulps - prev, id });
-    }, DRINK_DELAY_MS);
-    const hide = setTimeout(() => setToast((t) => (t?.id === id ? null : t)), DRINK_DELAY_MS + 2800);
-    const hideBurst = setTimeout(() => setBurst((b) => (b?.id === id ? null : b)), DRINK_DELAY_MS + 3600);
+    }, delay);
+    const hide = setTimeout(() => setToast((t) => (t?.id === id ? null : t)), delay + 2800);
+    const hideBurst = setTimeout(() => setBurst((b) => (b?.id === id ? null : b)), delay + 3600);
     return () => {
       clearTimeout(show);
       clearTimeout(hide);
       clearTimeout(hideBurst);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [myGulps, active]);
   return { toast, burst };
 }

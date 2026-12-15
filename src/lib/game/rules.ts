@@ -37,6 +37,16 @@ export const RULES: Record<RoundTypeId, GameRules> = {
     how: ["5 questions à choix multiples, tout le monde répond en même temps.", "12 secondes par question, une seule réponse."],
     gulps: ["Mauvaise réponse ou pas de réponse : 1 gorgée.", "Le meilleur de la manche fait boire 3 gorgées à qui il veut."],
   },
+  justeCompte: {
+    how: [
+      "3 questions dont la réponse est un nombre : une année, une hauteur, un compte…",
+      "Tout le monde tape sa réponse en même temps (25 s). Le plus proche gagne.",
+    ],
+    gulps: [
+      "Le plus loin (ou celui qui n'a pas répondu) boit 2 gorgées.",
+      "Quelqu'un tombe pile : le plus loin boit 4.",
+    ],
+  },
   vote: {
     how: [
       "Tu préfères : deux choix, vote en secret (20 s).",

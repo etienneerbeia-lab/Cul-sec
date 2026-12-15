@@ -3,6 +3,7 @@ import type { RoundTypeId } from "../game/types";
 import { duelModule } from "./duel";
 import { holdemModule } from "./poker";
 import { highlowModule } from "./highlow";
+import { justeCompteModule } from "./justeCompte";
 import { memeModule, undercoverModule, voteModule } from "./party";
 import { qcmModule } from "./qcm";
 import { archeryModule, blackjackModule } from "./skill";
@@ -14,6 +15,7 @@ export const MODULES: Record<RoundTypeId, GameModule> = {
   holdem: holdemModule,
   duel: duelModule,
   quiz: qcmModule,
+  justeCompte: justeCompteModule,
   vote: voteModule,
   meme: memeModule,
   dice: dice421Module,
