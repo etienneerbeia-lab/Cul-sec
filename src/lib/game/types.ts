@@ -1,8 +1,10 @@
 import type { ChipLedger } from "../chips/ledger";
 import type { PokerState } from "../poker/types";
 import type { BjtState } from "../bjtable/types";
+import type { BombState } from "../bomb/types";
 import type { SynchroState } from "../synchro/types";
 import type { CasinoGameId, CasinoOptions, CasinoRankEntry, Universe } from "../casino/types";
+import type { JusteCompteState } from "../justecompte/types";
 
 export type SuitColor = "black" | "red";
 
@@ -18,9 +20,11 @@ export interface Card {
 
 export type RoundTypeId =
   | "high"
+  | "bomb"
   | "holdem"
   | "duel"
   | "quiz"
+  | "justeCompte"
   | "vote"
   | "meme"
   | "synchro"
@@ -60,6 +64,7 @@ export interface PlayerPublic {
 export type GamePhase =
   | "lobby"
   | "roundIntro"
+  | "bomb"
   | "betting"
   | "showdown"
   | "vote"
@@ -74,6 +79,7 @@ export type GamePhase =
   | "highlow"
   | "duel"
   | "qcm"
+  | "justeCompte"
   | "dice421"
   | "reflex"
   | "poker"
@@ -493,8 +499,10 @@ export interface GameState {
   // Gorgées données pendant la manche en cours (affichées en fin de manche).
   drinks?: DrinkEntry[];
   highlow?: HighLowState;
+  bomb?: BombState;
   duel?: DuelState;
   qcm?: QcmState;
+  justeCompte?: JusteCompteState;
   reflex?: ReflexState;
   dice421?: Dice421State;
   // Incrémenté à chaque action acceptée : sert de clé d'attente aux jeux

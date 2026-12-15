@@ -15,6 +15,14 @@ export const RULES: Record<RoundTypeId, GameRules> = {
     ],
     gulps: ["Tu te trompes (ou carte égale) : tu bois toute la série.", "La série repart ensuite à 1."],
   },
+  bomb: {
+    how: [
+      "Une catégorie s'affiche (marques de bière, capitales…) et la bombe part d'un joueur au hasard.",
+      "Celui qui l'a tape une réponse de la catégorie pour la passer au suivant. Une réponse déjà dite ne compte pas.",
+      "Le minuteur est caché : personne ne sait quand elle explose. La table juge les réponses douteuses.",
+    ],
+    gulps: ["Celui qui tient la bombe quand elle explose boit 3 gorgées."],
+  },
   holdem: {
     how: [
       "2 cartes chacun, puis le flop, le turn et la river. Le pot démarre à 2.",
@@ -36,6 +44,16 @@ export const RULES: Record<RoundTypeId, GameRules> = {
   quiz: {
     how: ["5 questions à choix multiples, tout le monde répond en même temps.", "12 secondes par question, une seule réponse."],
     gulps: ["Mauvaise réponse ou pas de réponse : 1 gorgée.", "Le meilleur de la manche fait boire 3 gorgées à qui il veut."],
+  },
+  justeCompte: {
+    how: [
+      "3 questions dont la réponse est un nombre : une année, une hauteur, un compte…",
+      "Tout le monde tape sa réponse en même temps (25 s). Le plus proche gagne.",
+    ],
+    gulps: [
+      "Le plus loin (ou celui qui n'a pas répondu) boit 2 gorgées.",
+      "Quelqu'un tombe pile : le plus loin boit 4.",
+    ],
   },
   vote: {
     how: [

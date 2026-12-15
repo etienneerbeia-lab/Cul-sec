@@ -10,6 +10,14 @@ export const ROUND_TYPES: RoundType[] = [
     cards: 1,
   },
   {
+    id: "bomb",
+    minPlayers: 2,
+    label: "Bombe",
+    tagline: "Une réponse pour passer la bombe. Boum, tu bois.",
+    icon: "💣",
+    cards: 0,
+  },
+  {
     id: "holdem",
     minPlayers: 2,
     label: "Poker",
@@ -31,6 +39,14 @@ export const ROUND_TYPES: RoundType[] = [
     label: "Culture G",
     tagline: "5 questions, 12 secondes, zéro pitié.",
     icon: "🧠",
+    cards: 0,
+  },
+  {
+    id: "justeCompte",
+    minPlayers: 2,
+    label: "Juste compte",
+    tagline: "Réponds par un nombre. Le plus loin boit.",
+    icon: "🎯",
     cards: 0,
   },
   {

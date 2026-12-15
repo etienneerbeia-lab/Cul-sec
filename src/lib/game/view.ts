@@ -57,6 +57,9 @@ export function viewFor(game: GameState, slug: string | null): PlayerView {
     g = { ...g, undercover: { ...u, secretWord: undefined, impostorSlug: undefined, impostorWord: undefined, votes: {} } };
   }
 
+  // Bombe : l'heure de l'explosion reste secrète, et le délai d'attente
+  // (qui tombe dessus) aussi.
+  if (g.bomb && g.phase === "bomb") g = { ...g, timer: undefined, bomb: { ...g.bomb, explodeAt: 0 } };
   if (g.highlow) g = { ...g, highlow: { ...g.highlow, deck: [] } };
   if (g.duel) g = { ...g, duel: { ...g.duel, deck: [] } };
   if (g.qcm && g.qcm.stage === "ask") {
@@ -75,6 +78,20 @@ export function viewFor(game: GameState, slug: string | null): PlayerView {
     };
   } else if (g.qcm) {
     g = { ...g, qcm: { ...g.qcm, questions: g.qcm.questions.map((qq, i) => (i > g.qcm!.index ? { ...qq, answerIdx: undefined } : qq)) } };
+  }
+
+  if (g.justeCompte) {
+    const j = g.justeCompte;
+    // Pendant la question : ni la réponse, ni les nombres des autres.
+    const asking = j.stage === "ask";
+    g = {
+      ...g,
+      justeCompte: {
+        ...j,
+        questions: j.questions.map((q, i) => (i > j.index || (asking && i === j.index) ? { ...q, answer: undefined } : q)),
+        guesses: asking ? (slug && j.guesses[slug] !== undefined ? { [slug]: j.guesses[slug] } : {}) : j.guesses,
+      },
+    };
   }
 
   if (g.blackjack) {

@@ -5,9 +5,11 @@ import type { GamePhase, RoundTypeId } from "@/lib/game/types";
 import { useGame } from "./GameContext";
 import ArcheryScreen from "./games/ArcheryScreen";
 import BlackjackScreen from "./games/BlackjackScreen";
+import BombScreen from "./games/BombScreen";
 import Dice421Screen from "./games/Dice421Screen";
 import DuelScreen from "./games/DuelScreen";
 import HighLowScreen from "./games/HighLowScreen";
+import JusteCompteScreen from "./games/JusteCompteScreen";
 import MemeScreen from "./games/MemeScreen";
 import PokerScreen from "./games/PokerScreen";
 import QcmScreen from "./games/QcmScreen";
@@ -33,9 +35,11 @@ const CASINO_SCREENS: Partial<Record<CasinoGameId, ComponentType>> = {
 // résultats (phase « showdown »), pour que rien ne disparaisse entre les deux.
 const SCREENS: Record<RoundTypeId, { phases: GamePhase[]; Screen: ComponentType }> = {
   high: { phases: ["highlow"], Screen: HighLowScreen },
+  bomb: { phases: ["bomb"], Screen: BombScreen },
   holdem: { phases: ["betting"], Screen: PokerScreen },
   duel: { phases: ["duel"], Screen: DuelScreen },
   quiz: { phases: ["qcm"], Screen: QcmScreen },
+  justeCompte: { phases: ["justeCompte"], Screen: JusteCompteScreen },
   vote: { phases: ["vote"], Screen: VoteScreen },
   meme: { phases: ["memeCaption", "memeVote"], Screen: MemeScreen },
   synchro: { phases: ["synchro"], Screen: SynchroScreen },
