@@ -20,6 +20,7 @@ import GameRouter from "./GameRouter";
 import DrinkOverlay from "./anim/DrinkOverlay";
 import GulpBadge from "./anim/GulpBadge";
 import RoundWipe from "./anim/RoundWipe";
+import { useBarScene } from "./neon/Neon";
 import { casinoGameById } from "@/lib/casino/catalog";
 import { formatChips } from "@/lib/chips/format";
 import { GameIcon, PictoCheers, PictoCoin, PictoMenu, PictoPint, PictoSound, Sips, toneStyle } from "./neon/Pictos";
@@ -217,6 +218,9 @@ export default function GameApp() {
   const casino = game?.universe === "casino";
   const { toast: drinkToast, burst: drinkBurst } = useDrinkToast(game, myGulps, !!me && !casino);
   const wipeOn = useRoundWipe(game);
+  // Décor « enseigne néon » pendant toute la partie de Soirée (le Chill
+  // garde ses tables de casino).
+  useBarScene(!!roomCode && !casino);
 
   const openMenu = useCallback(() => setMenuOpen(true), []);
   const ctx: GameCtx | null = useMemo(

@@ -1,15 +1,29 @@
 "use client";
 
+import { useEffect } from "react";
 import { roundTypeById } from "@/lib/game/roundTypes";
+import { playSound } from "@/lib/sound";
 import type { GameState } from "@/lib/game/types";
 import { Button } from "../ui/Button";
 import { Waiting } from "../ui/Feedback";
 import { Screen } from "../ui/Layout";
 import { Avatar, PlayerName } from "../ui/Players";
-import { GameIcon, toneStyle } from "../neon/Pictos";
+import { NeonText } from "../neon/Neon";
+import { GameIcon, gameTone, toneStyle } from "../neon/Pictos";
 
-// Écran d'ouverture de chaque manche, commun à tous les mini-jeux : icône,
-// numéro de manche, nom du jeu et une phrase d'accroche. Les règles
+// Le grésillement part quand l'enseigne commence à s'allumer : après le
+// balayage de transition s'il y en a un (voir anim/transition.css).
+function useIgnitionSound() {
+  useEffect(() => {
+    const wipe = document.getElementById("app")?.classList.contains("an-trans-on");
+    const id = setTimeout(() => playSound("neon"), wipe ? 950 : 250);
+    return () => clearTimeout(id);
+  }, []);
+}
+
+// Écran d'ouverture de chaque manche, commun à tous les mini-jeux : le nom
+// du jeu s'allume comme une enseigne sur sa plaque (le tube grésille, puis
+// tient), avec le numéro de manche et une phrase d'accroche. Les règles
 // détaillées vivent dans le menu (bottom sheet), ouvert par « Voir les règles ».
 export default function RoundIntroScreen({
   game,
@@ -26,6 +40,7 @@ export default function RoundIntroScreen({
 }) {
   const rt = roundTypeById(game.roundTypeId as string);
   const duelists = rt.id === "duel" && game.duelists ? game.duelists.map((i) => game.playersPublic[i]) : null;
+  useIgnitionSound();
   return (
     <Screen
       actions={
@@ -38,27 +53,39 @@ export default function RoundIntroScreen({
         )
       }
     >
-      <div className="cs-intro">
-        <div className="cs-intro-icon" aria-hidden="true" style={toneStyle(rt.id)}>
-          <span>
+      <div className="cs-intro nx-intro" data-amber={gameTone(rt.id) === "var(--nx-amber)" || undefined}>
+        <div className="nx-plate nx-sign" style={toneStyle(rt.id)}>
+          <div className="nx-sign-icon" aria-hidden="true">
             <GameIcon id={rt.id} fallback={rt.icon} className="nx-draw" />
+          </div>
+          <NeonText as="h1" text={rt.label} className="nx-sign-name" />
+        </div>
+
+        <p className="nx-intro-hook">{rt.tagline}</p>
+
+        <div className="nx-intro-round">
+          <span>
+            Manche {game.round}
+            {game.totalRounds ? <span className="nx-of"> sur {game.totalRounds}</span> : null}
           </span>
+          {game.totalRounds && game.totalRounds <= 20 ? (
+            <span className="nx-bulbs" aria-hidden="true">
+              {Array.from({ length: game.totalRounds }, (_, i) => (
+                <span
+                  key={i}
+                  className="nx-bulb"
+                  data-state={i + 1 < game.round ? "done" : i + 1 === game.round ? "now" : undefined}
+                />
+              ))}
+            </span>
+          ) : null}
         </div>
-
-        <div className="cs-intro-round">
-          Manche {game.round}
-          {game.totalRounds ? <span className="text-mute"> / {game.totalRounds}</span> : null}
-        </div>
-
-        <h1 className="cs-intro-title">{rt.label}</h1>
-
-        <p className="cs-intro-hook">{rt.tagline}</p>
 
         {duelists && (
           <div className="cs-intro-duel">
             {duelists.map((p, i) => (
               <div key={p.slug} className="contents">
-                {i === 1 && <span className="font-display text-xl font-extrabold text-neon">VS</span>}
+                {i === 1 && <span className="nx-intro-vs">VS</span>}
                 <div className="flex min-w-0 flex-col items-center gap-1.5">
                   <Avatar name={p.name} slug={p.slug} size={52} />
                   <PlayerName name={p.name} />

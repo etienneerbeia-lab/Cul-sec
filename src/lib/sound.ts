@@ -3,7 +3,7 @@
 // téléphone. Sans effet tant que le navigateur n'a pas eu de geste
 // utilisateur (règle d'autoplay) ou si WebAudio est absent.
 
-export type Sound = "impact" | "tap" | "buzz" | "vote" | "drink" | "culsec";
+export type Sound = "impact" | "tap" | "buzz" | "vote" | "drink" | "culsec" | "neon";
 
 const KEY = "cs-sound";
 const VOLUME = 0.22;
@@ -125,6 +125,11 @@ export function playSound(kind: Sound): void {
       break;
     case "drink": // glouglou
       for (let i = 0; i < 3; i++) tone(ac, t + i * 0.09, { freq: 320 + i * 40, to: 160, dur: 0.08, type: "sine", gain: 0.7 });
+      break;
+    case "neon": // enseigne qui s'allume : crépitements, puis le bourdon du tube
+      [0, 0.07, 0.2, 0.26, 0.48].forEach((d, i) => noise(ac, t + d, 0.035, i === 4 ? 0.9 : 0.55, 5000));
+      tone(ac, t + 0.48, { freq: 98, dur: 0.7, type: "sawtooth", gain: 0.12 });
+      tone(ac, t + 0.48, { freq: 196, dur: 0.5, type: "sine", gain: 0.1 });
       break;
     case "culsec": // fanfare
       [523, 659, 784, 1047].forEach((f, i) =>
